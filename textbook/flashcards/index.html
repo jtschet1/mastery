@@ -15,8 +15,9 @@
     --miss: #a4472f;
     --shadow: 0 1px 2px rgba(0,0,0,.05), 0 8px 24px rgba(0,0,0,.06);
   }
+  /* Dark when the system is dark, unless the toggle says otherwise. */
   @media (prefers-color-scheme: dark) {
-    :root {
+    :root:not([data-theme="light"]) {
       --bg: #17181a;
       --panel: #212327;
       --ink: #ececeb;
@@ -27,6 +28,19 @@
       --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.35);
     }
   }
+  :root[data-theme="dark"] {
+    --bg: #17181a;
+    --panel: #212327;
+    --ink: #ececeb;
+    --muted: #9a9b98;
+    --line: #32343a;
+    --accent: #5fbfa3;
+    --miss: #e08a6d;
+    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.35);
+  }
+  :root { color-scheme: light; }
+  :root[data-theme="dark"] { color-scheme: dark; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { color-scheme: dark; } }
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
   body {
@@ -40,7 +54,8 @@
     min-height: 100vh;
     padding: 24px 16px 40px;
   }
-  header, main, footer { width: 100%; max-width: 720px; }
+  header, main, footer, .tabs { width: 100%; max-width: 720px; }
+  body.coding header, body.coding main, body.coding footer, body.coding .tabs { max-width: 980px; }
   header { display: flex; flex-wrap: wrap; gap: 12px; align-items: baseline; justify-content: space-between; }
   h1 { font-size: 17px; font-weight: 600; margin: 0; letter-spacing: -.01em; }
   h1 span { color: var(--muted); font-weight: 400; }
@@ -92,20 +107,60 @@
   .keys { margin-top: 6px; }
   .done { text-align: center; margin: auto 0; }
   .done p { color: var(--muted); }
+
+  /* ---- mode tabs ---- */
+  .tabs { display: flex; gap: 6px; margin-top: 14px; }
+  .tabs button { border-radius: 99px; padding: 5px 14px; }
+  .tabs button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--panel); }
+
+  /* ---- coding problems ---- */
+  .problem { cursor: default; min-height: 0; }
+  .problem .text { margin: 0; white-space: pre-wrap; }
+  .problem .text pre, .panel pre.code {
+    font: 13.5px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+    background: var(--bg); border: 1px solid var(--line); border-radius: 8px;
+    padding: 10px 12px; margin: 10px 0; overflow-x: auto; white-space: pre;
+  }
+  #editor {
+    width: 100%; min-height: 320px; resize: vertical; tab-size: 4;
+    font: 13.5px/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+    color: var(--ink); background: var(--bg); border: 1px solid var(--line);
+    border-radius: 8px; padding: 12px; white-space: pre; overflow: auto;
+  }
+  #editor:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+  .panel { border-top: 1px solid var(--line); padding-top: 14px; }
+  .panel ol { margin: 8px 0 0; padding-left: 22px; }
+  .panel li { margin: 6px 0; }
+  .panel li.new { color: var(--accent); }
+  #output {
+    font: 13px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+    background: var(--bg); border: 1px solid var(--line); border-radius: 8px;
+    padding: 10px 12px; margin: 8px 0 0; max-height: 420px; overflow: auto;
+    white-space: pre-wrap; word-break: break-word;
+  }
+  #figures img { max-width: 100%; margin-top: 10px; border-radius: 8px; background: #fff; }
+  .runstate { font-size: 13px; color: var(--muted); align-self: center; }
+  .runstate.bad { color: var(--miss); }
+  .solved-flag { color: var(--accent); }
 </style>
 </head>
 <body>
 
 <header>
   <h1>Textbook Flashcards <span id="src"></span></h1>
-  <select id="deck" aria-label="Deck"></select>
+  <span class="row">
+    <select id="deck" aria-label="Deck"></select>
+    <button id="theme" title="Switch between light and dark"></button>
+  </span>
 </header>
+
+<div class="tabs" id="tabs" hidden></div>
 
 <main>
   <div class="bar"><div id="fill"></div></div>
   <div class="meta">
     <span id="count"></span>
-    <span><b id="known">0</b> got it · <b id="missed">0</b> to review</span>
+    <span><b id="known">0</b> <span id="knownLabel">got it</span> · <b id="missed">0</b> <span id="missedLabel">to review</span></span>
   </div>
 
   <div class="card" id="card">
@@ -130,6 +185,55 @@
     </div>
   </div>
 
+  <div class="card problem" id="problem" hidden>
+    <div>
+      <div class="label"><span id="pnum"></span><span id="pflag"></span></div>
+      <p class="q" id="ptitle"></p>
+    </div>
+    <div class="text" id="pstatement"></div>
+
+    <textarea id="editor" spellcheck="false" autocapitalize="off" autocomplete="off"
+      aria-label="Your code"></textarea>
+    <div class="row">
+      <button id="run" class="primary">Run ▶<kbd>ctrl+enter</kbd></button>
+      <button id="stop" class="miss" hidden>Stop</button>
+      <button id="hintBtn">Hint<kbd>h</kbd></button>
+      <button id="solutionBtn">Show solution</button>
+      <span class="spacer"></span>
+      <button id="resetCode">Reset code</button>
+    </div>
+
+    <div class="panel" id="hintPanel" hidden>
+      <div class="label">Hints: what to write, step by step</div>
+      <ol id="hintList"></ol>
+    </div>
+
+    <div class="panel" id="outputPanel" hidden>
+      <div class="row"><div class="label" id="outputLabel">Output</div><span class="runstate" id="runstate"></span></div>
+      <div id="output"></div>
+      <div id="figures"></div>
+    </div>
+
+    <div class="panel" id="solutionPanel" hidden>
+      <div class="row">
+        <div class="label" id="solutionLabel">Solution</div>
+        <span class="spacer"></span>
+        <button id="runSolution">Run the solution ▶</button>
+      </div>
+      <div class="text" id="psolution"></div>
+    </div>
+  </div>
+
+  <div class="row" id="pcontrols" hidden>
+    <button id="pprev">← Back<kbd>k</kbd></button>
+    <select id="plist" aria-label="Problem"></select>
+    <button id="pnext">Next →<kbd>j</kbd></button>
+    <span class="spacer"></span>
+    <button id="psolved" class="primary">Solved it<kbd>1</kbd></button>
+    <button id="pagain" class="miss">Redo later<kbd>2</kbd></button>
+    <button id="preset">Reset progress</button>
+  </div>
+
   <div class="row" id="controls">
     <button id="prev">← Back<kbd>k</kbd></button>
     <button id="flip" class="primary">Show answer<kbd>space</kbd></button>
@@ -139,7 +243,7 @@
     <button id="again" class="miss">Review again<kbd>2</kbd></button>
   </div>
 
-  <div class="row" style="margin-top:8px">
+  <div class="row" id="controls2" style="margin-top:8px">
     <button id="shuffle">Shuffle<kbd>s</kbd></button>
     <button id="only" aria-pressed="false">Only cards to review<kbd>m</kbd></button>
     <button id="reset">Reset progress<kbd>r</kbd></button>
@@ -147,12 +251,21 @@
 </main>
 
 <footer>
-  Progress is saved in this browser only. Add a chapter folder with an
-  <code>exercises.md</code> and/or <code>additional_exercises.md</code>, then re-run
-  <code>python3 textbook/flashcards/build_cards.py</code> to pull it in.
-  <div class="keys">Keys: <b>space</b> flip · <b>j/k</b> or <b>←/→</b> move · <b>1</b> got it · <b>2</b> review again · <b>s</b> shuffle · <b>m</b> review-only · <b>r</b> reset</div>
+  Progress and your code are saved in this browser only. Cards come from each chapter's
+  <code>exercises.md</code> and <code>additional_exercises.md</code>, coding problems from
+  <code>coding_problems.md</code>; re-run <code>python3 textbook/flashcards/build_cards.py</code> after editing them.
+  To run code from this page, open it with <code>python3 textbook/flashcards/serve.py</code>.
+  <div class="keys" id="cardKeys">Keys: <b>space</b> flip · <b>j/k</b> or <b>←/→</b> move · <b>1</b> got it · <b>2</b> review again · <b>s</b> shuffle · <b>m</b> review-only · <b>r</b> reset</div>
+  <div class="keys" id="codeKeys" hidden>Keys: <b>ctrl+enter</b> run · <b>esc</b> leave the editor, then <b>h</b> next hint · <b>j/k</b> move · <b>1</b> solved · <b>2</b> redo later · <b>e</b> back to the editor</div>
 </footer>
 
+<script>
+  // Apply the saved theme before anything paints, so there's no flash.
+  try {
+    var savedTheme = localStorage.getItem("textbook-flashcards/theme");
+    if (savedTheme === "light" || savedTheme === "dark") { document.documentElement.dataset.theme = savedTheme; }
+  } catch (e) { /* ignore */ }
+</script>
 <script src="cards.js"></script>
 <script>
 (function () {
@@ -160,6 +273,8 @@
 
   var DECKS = window.DECKS || [];
   var el = function (id) { return document.getElementById(id); };
+
+  DECKS.forEach(function (d) { d.problems = d.problems || []; });
 
   if (!DECKS.length) {
     el("q").textContent = "No cards found. Run: python3 textbook/flashcards/build_cards.py";
@@ -177,6 +292,7 @@
   var store = loadStore();
 
   var deck, order, pos, revealed, reviewOnly = false;
+  var mode = "cards";  // "cards" (flashcards) or "code" (coding problems)
 
   // The book's own exercises vs. the cards we wrote ourselves.
   var LABELS = { exercise: "Book exercise ", additional: "Additional exercise " };
@@ -216,7 +332,7 @@
   DECKS.forEach(function (d, i) {
     var opt = document.createElement("option");
     opt.value = i;
-    opt.textContent = d.title + " (" + d.cards.length + ")";
+    opt.textContent = d.title + " (" + d.cards.length + " cards · " + d.problems.length + " problems)";
     el("deck").appendChild(opt);
   });
   el("deck").hidden = DECKS.length < 2;
@@ -237,6 +353,9 @@
     order = pool();
     pos = 0;
     revealed = false;
+    if (mode === "code" && !deck.problems.length) { mode = "cards"; }
+    if (mode === "cards" && !deck.cards.length && deck.problems.length) { mode = "code"; }
+    setupProblems();
     render();
   }
 
@@ -283,6 +402,26 @@
   }
 
   function render() {
+    renderTabs();
+    var coding = mode === "code";
+    document.body.classList.toggle("coding", coding);
+    ["problem", "pcontrols", "codeKeys"].forEach(function (id) { el(id).hidden = !coding; });
+    ["controls2", "cardKeys"].forEach(function (id) { el(id).hidden = coding; });
+    el("knownLabel").textContent = coding ? "solved" : "got it";
+    el("missedLabel").textContent = coding ? "to go" : "to review";
+    if (coding) {
+      el("card").hidden = el("controls").hidden = el("donePanel").hidden = true;
+      renderProblem();
+      return;
+    }
+    if (!deck.cards.length) {
+      el("card").hidden = el("controls").hidden = el("donePanel").hidden = true;
+      el("count").textContent = "No flashcards in this chapter";
+      el("known").textContent = el("missed").textContent = "0";
+      el("fill").style.width = "0";
+      return;
+    }
+
     var counts = deck.cards.reduce(function (acc, c) {
       var s = status(c);
       if (s === "known") { acc.known++; } else if (s === "again") { acc.again++; }
@@ -321,6 +460,385 @@
       (reviewOnly ? " (review queue)" : "");
   }
 
+
+  // ======================= coding problems ================================
+  // Your code and how many hints you've opened, per problem. Kept apart from
+  // the got-it marks so "Reset progress" never throws code away.
+  var CODE_KEY = "textbook-flashcards/code-v1";
+  var MODE_KEY = "textbook-flashcards/mode";
+  var codeStore = {};
+  try { codeStore = JSON.parse(localStorage.getItem(CODE_KEY)) || {}; } catch (e) { codeStore = {}; }
+  try { if (localStorage.getItem(MODE_KEY) === "code") { mode = "code"; } } catch (e) { /* ignore */ }
+  function saveCode() {
+    try { localStorage.setItem(CODE_KEY, JSON.stringify(codeStore)); } catch (e) { /* ignore */ }
+  }
+
+  var TOKEN = window.RUNNER_TOKEN || null;  // only set when served by serve.py
+  var MARK = "\x1e";
+  var pIndex = 0, solutionShown = false, running = null, lastHint = -1;
+  var SOLUTION_BY = { author: "The author's solution", ours: "Reference solution (ours, not the author's)" };
+
+  function clearStatuses(items) {
+    var d = store[deck.id];
+    if (d) { items.forEach(function (item) { delete d[item.key]; }); }
+    saveStore();
+  }
+
+  function problem() { return deck.problems[pIndex]; }
+  function saved(p) {
+    var id = deck.id + "/" + p.key;
+    if (!codeStore[id]) { codeStore[id] = { hints: 0 }; }
+    return codeStore[id];
+  }
+  function firstCode(text) {
+    var m = /```[^\n]*\n([\s\S]*?)\n```/.exec(text);
+    return m ? m[1] : "";
+  }
+
+  function renderTabs() {
+    var tabs = el("tabs");
+    tabs.textContent = "";
+    tabs.hidden = !deck.problems.length;
+    [["cards", "Flashcards", deck.cards], ["code", "Coding problems", deck.problems]].forEach(function (t) {
+      var done = t[2].filter(function (x) { return status(x) === "known"; }).length;
+      var b = document.createElement("button");
+      b.textContent = t[1] + " " + done + "/" + t[2].length;
+      b.setAttribute("aria-pressed", String(mode === t[0]));
+      b.addEventListener("click", function () { setMode(t[0]); });
+      tabs.appendChild(b);
+    });
+  }
+
+  function setMode(next) {
+    if (next === "code" && !deck.problems.length) { return; }
+    mode = next;
+    try { localStorage.setItem(MODE_KEY, mode); } catch (e) { /* ignore */ }
+    render();
+  }
+
+  function setupProblems() {
+    stopRun();
+    pIndex = 0;
+    // Resume at the first problem that isn't solved yet.
+    for (var i = 0; i < deck.problems.length; i++) {
+      if (status(deck.problems[i]) !== "known") { pIndex = i; break; }
+    }
+    openProblem();
+  }
+
+  function openProblem() {
+    solutionShown = false;
+    lastHint = -1;
+    el("outputPanel").hidden = true;
+    el("output").textContent = "";
+    el("figures").textContent = "";
+    if (!deck.problems.length) { return; }
+    var p = problem(), s = saved(p);
+    el("editor").value = s.code != null ? s.code : p.starter;
+    el("editor").scrollTop = 0;
+  }
+
+  function goProblem(index) {
+    var n = deck.problems.length;
+    if (!n) { return; }
+    stopRun();
+    pIndex = (index + n) % n;
+    openProblem();
+    render();
+    window.scrollTo(0, 0);
+  }
+
+  function renderProblem() {
+    var all = deck.problems, p = problem(), s = saved(p);
+    var solved = all.filter(function (x) { return status(x) === "known"; }).length;
+    el("known").textContent = solved;
+    el("missed").textContent = all.length - solved;
+    el("fill").style.width = (solved / all.length * 100) + "%";
+    el("count").textContent = "Problem " + (pIndex + 1) + " / " + all.length;
+
+    el("pnum").textContent = "Coding problem " + p.n + " · " + p.sourceLabel;
+    var st = status(p);
+    el("pflag").textContent = st === "known" ? " · solved" : st === "again" ? " · redo later" : "";
+    el("pflag").className = st === "known" ? "solved-flag" : "missed-flag";
+    el("ptitle").textContent = p.title;
+    renderAnswer(el("pstatement"), p.statement);
+
+    var list = el("plist");
+    list.textContent = "";
+    all.forEach(function (x, i) {
+      var opt = document.createElement("option"), mark = status(x);
+      opt.value = i;
+      opt.textContent = (mark === "known" ? "✓ " : mark === "again" ? "↻ " : "") + x.n + ". " + x.title;
+      list.appendChild(opt);
+    });
+    list.value = String(pIndex);
+
+    // hints, one at a time
+    var shown = Math.min(s.hints || 0, p.hints.length);
+    el("hintPanel").hidden = shown === 0;
+    el("hintList").textContent = "";
+    p.hints.slice(0, shown).forEach(function (h, i) {
+      var li = document.createElement("li");
+      li.textContent = h;
+      if (i === lastHint) { li.className = "new"; }
+      el("hintList").appendChild(li);
+    });
+    el("hintBtn").firstChild.nodeValue = shown === 0 ? "Hint"
+      : shown < p.hints.length ? "Next hint (" + shown + "/" + p.hints.length + ")"
+      : "All " + p.hints.length + " hints shown";
+    el("hintBtn").disabled = shown >= p.hints.length;
+
+    // solution
+    el("solutionPanel").hidden = !solutionShown;
+    el("solutionBtn").textContent = solutionShown ? "Hide solution" : "Show solution";
+    if (solutionShown) {
+      el("solutionLabel").textContent = SOLUTION_BY[p.solutionBy] || "Solution";
+      renderAnswer(el("psolution"), p.solution);
+      el("runSolution").hidden = !firstCode(p.solution);
+    }
+
+    el("run").hidden = !!running;
+    el("stop").hidden = !running;
+  }
+
+  function nextHint() {
+    var p = problem(), s = saved(p);
+    if ((s.hints || 0) >= p.hints.length) { return; }
+    s.hints = (s.hints || 0) + 1;
+    lastHint = s.hints - 1;
+    saveCode();
+    renderProblem();
+  }
+
+  function toggleSolution() {
+    if (!solutionShown && status(problem()) !== "known" &&
+        !confirm("Show the full solution? Try the hints first if you haven't: they walk through it line by line.")) {
+      return;
+    }
+    solutionShown = !solutionShown;
+    renderProblem();
+  }
+
+  function rateProblem(value) {
+    setStatus(problem(), value);
+    render();
+  }
+
+  // ---- running code --------------------------------------------------------
+  function showOutput(text, label) {
+    var lines = text.split("\n"), plain = [], figures = [], exit = null;
+    lines.forEach(function (line) {
+      if (line.indexOf(MARK + "FIG:") === 0) { figures.push(line.slice(5)); }
+      else if (line.indexOf(MARK + "EXIT:") === 0) { exit = line.slice(6).split(":"); }
+      else { plain.push(line); }
+    });
+    var out = plain.join("\n").replace(/\n+$/, "");
+    // A progress bar that rewrites its line with \r: keep only the last version.
+    out = out.replace(/[^\n]*\r(?!\n)/g, "");
+    if (out.length > 200000) { out = "[... earlier output trimmed ...]\n" + out.slice(-200000); }
+    var box = el("output"), atBottom = box.scrollTop + box.clientHeight >= box.scrollHeight - 30;
+    box.textContent = out || (exit ? "(no output)" : "");
+    if (atBottom) { box.scrollTop = box.scrollHeight; }
+
+    var holder = el("figures");
+    while (holder.children.length < figures.length) {
+      var img = document.createElement("img");
+      img.alt = "Figure " + (holder.children.length + 1);
+      img.src = "data:image/png;base64," + figures[holder.children.length];
+      holder.appendChild(img);
+    }
+
+    var state = el("runstate");
+    el("outputLabel").textContent = label;
+    if (exit) {
+      var code = +exit[0];
+      state.textContent = code === 0 ? "finished in " + exit[1] + "s"
+        : code < 0 ? "stopped" : "exited with an error (code " + code + ") after " + exit[1] + "s";
+      state.className = "runstate" + (code === 0 ? "" : " bad");
+    } else {
+      state.textContent = "running…";
+      state.className = "runstate";
+    }
+  }
+
+  function runCode(code, label) {
+    el("outputPanel").hidden = false;
+    el("figures").textContent = "";
+    if (!TOKEN) {
+      el("outputLabel").textContent = "Output";
+      el("runstate").textContent = "";
+      el("output").textContent =
+        "This page was opened as a file, which can't run code.\n\n" +
+        "In a terminal, from the repo root:\n\n    python3 textbook/flashcards/serve.py\n\n" +
+        "and use the tab it opens (http://localhost:8765/). Your code and progress " +
+        "are saved per address, so copy your code over if you started here.";
+      return;
+    }
+    if (running) { return; }
+    var run = { id: String(Date.now()) + Math.random().toString(16).slice(2), abort: new AbortController() };
+    running = run;
+    renderProblem();
+    showOutput("", label);
+    var text = "", decoder = new TextDecoder();
+    function finish(note) {
+      if (running !== run) { return; }
+      running = null;
+      if (text.indexOf(MARK + "EXIT:") < 0) {
+        el("runstate").textContent = note || "stopped";
+        el("runstate").className = "runstate bad";
+      }
+      renderProblem();
+    }
+    fetch("/run", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-Runner-Token": TOKEN },
+      body: JSON.stringify({ code: code, folder: deck.folder, id: run.id }),
+      signal: run.abort.signal
+    }).then(function (res) {
+      if (!res.ok) { return res.text().then(function (t) { text = t; showOutput(t, label); finish("couldn't run"); }); }
+      var reader = res.body.getReader();
+      function pump() {
+        return reader.read().then(function (chunk) {
+          if (chunk.done) { text += decoder.decode(); showOutput(text, label); finish(); return; }
+          text += decoder.decode(chunk.value, { stream: true });
+          if (running === run) { showOutput(text, label); }
+          return pump();
+        });
+      }
+      return pump();
+    }).catch(function () {
+      finish(run.abort.signal.aborted ? "stopped" : "lost the runner: is serve.py still running?");
+    });
+  }
+
+  function stopRun() {
+    if (!running) { return; }
+    var run = running;
+    fetch("/stop", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-Runner-Token": TOKEN },
+      body: JSON.stringify({ id: run.id })
+    }).catch(function () { /* ignore */ }).then(function () { run.abort.abort(); });
+    running = null;
+    el("runstate").textContent = "stopped";
+    el("runstate").className = "runstate bad";
+    renderProblem();
+  }
+
+  // ---- editor --------------------------------------------------------------
+  var editor = el("editor");
+  editor.addEventListener("input", function () {
+    saved(problem()).code = editor.value;
+    saveCode();
+  });
+  function insert(text) {
+    // execCommand keeps the browser's undo history; fall back if it's gone.
+    if (!document.execCommand || !document.execCommand("insertText", false, text)) {
+      editor.setRangeText(text, editor.selectionStart, editor.selectionEnd, "end");
+      editor.dispatchEvent(new Event("input"));
+    }
+  }
+  editor.addEventListener("keydown", function (e) {
+    if (e.ctrlKey || e.metaKey || e.altKey) { return; }
+    var start = editor.selectionStart, end = editor.selectionEnd, value = editor.value;
+    var lineStart = value.lastIndexOf("\n", start - 1) + 1;
+    if (e.key === "Tab") {
+      e.preventDefault();
+      if (start === end && !e.shiftKey) {
+        insert("    ".slice((start - lineStart) % 4));
+        return;
+      }
+      // Indent or dedent every selected line.
+      var blockEnd = value.indexOf("\n", end > start && value[end - 1] === "\n" ? end - 1 : end);
+      if (blockEnd < 0) { blockEnd = value.length; }
+      var block = value.slice(lineStart, blockEnd).split("\n").map(function (line) {
+        return e.shiftKey ? line.replace(/^ {1,4}/, "") : (line ? "    " + line : line);
+      }).join("\n");
+      editor.setSelectionRange(lineStart, blockEnd);
+      insert(block);
+      editor.setSelectionRange(lineStart, lineStart + block.length);
+    } else if (e.key === "Enter") {
+      e.preventDefault();
+      var line = value.slice(lineStart, start);
+      var indent = /^ */.exec(line)[0];
+      if (/:\s*(#.*)?$/.test(line)) { indent += "    "; }
+      insert("\n" + indent);
+    } else if (e.key === "Backspace" && start === end) {
+      var before = value.slice(lineStart, start);
+      if (before && /^ +$/.test(before)) {  // in the indent: back up one level
+        e.preventDefault();
+        var remove = (before.length - 1) % 4 + 1;
+        editor.setSelectionRange(start - remove, start);
+        insert("");
+      }
+    } else if (e.key === "Escape") {
+      editor.blur();
+    }
+  });
+
+  function codeKeys(e) {
+    var key = e.key, typing = /^(TEXTAREA|SELECT|INPUT)$/.test(e.target.tagName);
+    if ((e.ctrlKey || e.metaKey) && key === "Enter") {
+      e.preventDefault();
+      runCode(editor.value, "Output");
+      return;
+    }
+    if (typing || e.metaKey || e.ctrlKey || e.altKey) { return; }
+    if (key === "j" || key === "ArrowRight") { goProblem(pIndex + 1); }
+    else if (key === "k" || key === "ArrowLeft") { goProblem(pIndex - 1); }
+    else if (key === "h") { nextHint(); }
+    else if (key === "1") { rateProblem("known"); }
+    else if (key === "2") { rateProblem("again"); }
+    else if (key === "e") { editor.focus(); }
+    else { return; }
+    e.preventDefault();
+  }
+
+  el("run").addEventListener("click", function () { runCode(editor.value, "Output"); });
+  el("stop").addEventListener("click", stopRun);
+  el("runSolution").addEventListener("click", function () {
+    runCode(firstCode(problem().solution), "Output of the solution");
+    el("outputPanel").scrollIntoView({ block: "nearest" });
+  });
+  el("hintBtn").addEventListener("click", nextHint);
+  el("solutionBtn").addEventListener("click", toggleSolution);
+  el("resetCode").addEventListener("click", function () {
+    if (!confirm("Throw away your code for this problem and start over? Hints are hidden again too.")) { return; }
+    var s = saved(problem());
+    delete s.code;
+    s.hints = 0;
+    saveCode();
+    openProblem();
+    renderProblem();
+  });
+  el("pnext").addEventListener("click", function () { goProblem(pIndex + 1); });
+  el("pprev").addEventListener("click", function () { goProblem(pIndex - 1); });
+  el("plist").addEventListener("change", function (e) { goProblem(+e.target.value); });
+  el("psolved").addEventListener("click", function () { rateProblem("known"); });
+  el("pagain").addEventListener("click", function () { rateProblem("again"); });
+  el("preset").addEventListener("click", function () {
+    if (!confirm("Clear your solved / redo marks for this chapter's coding problems? Your code is kept.")) { return; }
+    clearStatuses(deck.problems);
+    render();
+  });
+
+  // ---- theme ---------------------------------------------------------------
+  var THEME_KEY = "textbook-flashcards/theme";
+  function currentTheme() {
+    return document.documentElement.dataset.theme ||
+      (window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  }
+  function showTheme() {
+    el("theme").textContent = currentTheme() === "dark" ? "☀ Light" : "☾ Dark";
+  }
+  el("theme").addEventListener("click", function () {
+    var next = currentTheme() === "dark" ? "light" : "dark";
+    document.documentElement.dataset.theme = next;
+    try { localStorage.setItem(THEME_KEY, next); } catch (e) { /* ignore */ }
+    showTheme();
+  });
+  showTheme();
+
   // ---- events -------------------------------------------------------------
   el("deck").addEventListener("change", function (e) { selectDeck(+e.target.value); });
   el("card").addEventListener("click", function () { revealed = !revealed; render(); });
@@ -334,12 +852,12 @@
   el("exitReview").addEventListener("click", function () { setReviewOnly(false); });
   el("reset").addEventListener("click", function () {
     if (!confirm("Clear your got-it / review marks for " + deck.title + "?")) { return; }
-    delete store[deck.id];
-    saveStore();
+    clearStatuses(deck.cards);
     setReviewOnly(reviewOnly);
   });
 
   document.addEventListener("keydown", function (e) {
+    if (mode === "code") { codeKeys(e); return; }
     if (e.metaKey || e.ctrlKey || e.altKey || e.target.tagName === "SELECT") { return; }
     var key = e.key;
     if (key === " " || e.code === "Space" || key === "Enter") {

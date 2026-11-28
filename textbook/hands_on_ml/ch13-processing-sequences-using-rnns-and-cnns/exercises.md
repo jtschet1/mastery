@@ -9,10 +9,12 @@ converted to plain text for the flashcard app.
 Each `##` heading is a flashcard front; the text under it is the back.
 Run `python3 textbook/flashcards/build_cards.py` after editing.
 
-### Hands-on exercises (not flashcards; do these in a notebook)
+### Hands-on exercises (not flashcards; they are coding problems in coding_problems.md)
 
-Summarized here; see the book for the full text. Solutions are in the same
-notebook unless noted.
+Summarized here; see the book for the full text. Exercises 9, 10 and 11 are
+coding problems in coding_problems.md: 9 and 10 with the author's solutions
+from the same notebook, 11 with ours. Exercise 12 is not a coding problem,
+since it needs your own voice recordings.
 
 - 9. Tweak the Seq2Seq model to forecast both rail and bus ridership for the
   next 14 days (28 outputs instead of 14).

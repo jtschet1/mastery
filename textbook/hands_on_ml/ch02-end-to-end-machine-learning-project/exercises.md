@@ -2,12 +2,14 @@
 
 Exercises from *Hands-On Machine Learning with Scikit-Learn and PyTorch*
 (Aurélien Géron). This chapter's exercises are all hands-on coding, so it
-has no flashcards: do them in a notebook. The author's solutions are at the
-end of `handson-mlp-main/02_end_to_end_machine_learning_project.ipynb`.
+has no flashcards: they are coding problems in coding_problems.md. The
+author's solutions are at the end of
+`handson-mlp-main/02_end_to_end_machine_learning_project.ipynb`.
 
 ### Hands-on exercises
 
-Summarized here; see the book for the full text.
+Summarized here; each one is a coding problem in coding_problems.md, with
+the book's full text.
 
 - 1. Try an SVR (sklearn.svm.SVR) with linear and RBF kernels and various C
   and gamma values. How does the best SVR perform?

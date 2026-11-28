@@ -3,7 +3,9 @@
 Supplementary flashcards for *Hands-On Machine Learning with Scikit-Learn
 and PyTorch* (Aurélien Géron), written by Claude from the book's text. They
 are not the author's. The author's own end-of-chapter exercises are in
-exercises.md; the two files together make 20 cards for this chapter.
+exercises.md; the two files together make 17 cards for this chapter. The
+cards that asked for code (2, 4 and 10) moved to coding_problems.md, so the
+numbering here has gaps.
 
 Each `##` heading is a flashcard front; the text under it is the back.
 Run `python3 textbook/flashcards/build_cards.py` after editing.
@@ -12,44 +14,9 @@ Run `python3 textbook/flashcards/build_cards.py` after editing.
 
 Picture a coin that lands heads 51% of the time: over 1,000 tosses, the probability of getting a majority of heads is about 75%, and it keeps climbing with more tosses, thanks to the law of large numbers. Likewise, 1,000 classifiers that are each right only 51% of the time could reach up to about 75% accuracy by majority vote, but only if their errors are independent. In practice they're trained on the same data, so they tend to make the same kinds of mistakes, many votes go to the same wrong class, and the gain shrinks. So an ensemble works best when its members are as diverse as possible: trained with very different algorithms, with different hyperparameters, or on different subsets of the data.
 
-## 2. Sketch how to build a VotingClassifier in Scikit-Learn, inspect its members, and switch it to soft voting.
-
-Pass a list of (name, estimator) pairs and use it like any classifier; fit() clones each estimator and trains the clones:
-
-```python
-voting_clf = VotingClassifier(estimators=[
-    ("lr", LogisticRegression(random_state=42)),
-    ("rf", RandomForestClassifier(random_state=42)),
-    ("svc", SVC(random_state=42))])
-voting_clf.fit(X_train, y_train)
-for name, clf in voting_clf.named_estimators_.items():
-    print(name, clf.score(X_test, y_test))
-```
-
-estimators (a list) and named_estimators (a dict) hold the original, unfitted models; estimators_ and named_estimators_ hold the fitted clones. predict() uses hard voting by default. To switch to soft voting, set voting="soft", make sure every member has a predict_proba() method (e.g., set probability=True on the SVC), and call fit() again.
-
 ## 3. Why does bagging mostly reduce variance, and which kinds of base models benefit most from it?
 
 Bagging trains many copies of one algorithm on random samples of the training set drawn with replacement (pasting samples without replacement), then aggregates their predictions: the most frequent class for classification, the average for regression. Each predictor is a bit more biased than one trained on the full set, but their errors are partly independent, so averaging cancels much of the scatter: the average of two independent predictions with equal variance has half that variance. In practice, the ensemble ends up with about the same bias as a single predictor trained on the full set, but a lower variance. So it helps most with low-bias, high-variance models such as deep decision trees, and little with stable, high-bias ones like linear regression. Bagging's resampling adds diversity, making its predictors less correlated than pasting's; that's why it's usually preferred, especially for noisy data or overfitting-prone models.
-
-## 4. Sketch a bagging ensemble of decision trees with Scikit-Learn, and explain its key hyperparameters.
-
-```python
-from sklearn.ensemble import BaggingClassifier
-from sklearn.tree import DecisionTreeClassifier
-
-bag_clf = BaggingClassifier(DecisionTreeClassifier(), n_estimators=500,
-                            max_samples=100, n_jobs=-1, random_state=42)
-bag_clf.fit(X_train, y_train)
-```
-
-- n_estimators: the number of predictors.
-- max_samples: how many instances are drawn for each predictor, as a count or as a fraction of the training set (by default, as many as the training set has).
-- bootstrap: True (the default) samples with replacement, which is bagging; False gives pasting.
-- n_jobs: the number of CPU cores used for training and predictions; -1 means all of them.
-- oob_score=True: evaluates the ensemble on out-of-bag instances after training; the score lands in oob_score_, and each training instance's OOB class probabilities in oob_decision_function_.
-
-If the base estimator has a predict_proba() method, as decision trees do, the ensemble automatically uses soft voting. BaggingRegressor is the regression counterpart.
 
 ## 5. Why does each predictor in a bagging ensemble see only about 63% of the distinct training instances?
 
@@ -97,21 +64,6 @@ On the iris dataset, petal length and petal width dominate while the sepal measu
 5. Train the next predictor on the reweighted instances, and repeat until there are enough predictors or one is perfect.
 
 To predict, each predictor votes for its class with weight αⱼ, and the class with the largest total wins. Scikit-Learn's AdaBoostClassifier uses SAMME, a multiclass version of AdaBoost, with decision stumps (trees with max_depth=1) as its default base estimator.
-
-## 10. Walk through gradient boosting for regression by hand with three trees, and explain how the ensemble predicts.
-
-Instead of reweighting instances like AdaBoost, each new tree is trained on the residual errors left by the previous predictor:
-
-```python
-tree_reg1 = DecisionTreeRegressor(max_depth=2).fit(X, y)
-y2 = y - tree_reg1.predict(X)      # residual errors of the first tree
-tree_reg2 = DecisionTreeRegressor(max_depth=2).fit(X, y2)
-y3 = y2 - tree_reg2.predict(X)     # what the first two trees still miss
-tree_reg3 = DecisionTreeRegressor(max_depth=2).fit(X, y3)
-y_pred = sum(tree.predict(X_new) for tree in (tree_reg1, tree_reg2, tree_reg3))
-```
-
-The ensemble's prediction is the sum of all the trees' predictions, so each tree adds a correction to what came before. GradientBoostingRegressor(max_depth=2, n_estimators=3, learning_rate=1.0) builds the same ensemble. A learning_rate below 1 scales down each tree's contribution (shrinkage), so you need more trees, but the model usually generalizes better. Where the name comes from: with a squared-error loss, the residuals are proportional to the negative gradient of the loss with respect to the current predictions, so adding each tree amounts to a gradient descent step on the predictions.
 
 ## 11. How does GradientBoostingRegressor's built-in early stopping work, and what does its subsample hyperparameter do?
 

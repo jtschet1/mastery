@@ -4,7 +4,9 @@ Supplementary flashcards for *Hands-On Machine Learning with Scikit-Learn
 and PyTorch* (Aurélien Géron), written by Claude from the book's text. They
 are not the author's. The author's end-of-chapter questions are in
 exercises.md, with answers written by Claude, since the author hasn't
-published any; the two files together make 20 cards for this chapter.
+published any; the two files together make 19 cards for this chapter.
+The card that asked for code (6) moved to coding_problems.md, so the
+numbering has a gap.
 
 Each `##` heading is a flashcard front; the text under it is the back.
 Run `python3 textbook/flashcards/build_cards.py` after editing.
@@ -65,26 +67,6 @@ A discrete VAE encodes each input as d integer codes, each between 0 and k − 1
 
 - Gumbel-softmax: the encoder outputs logits of shape [d, k]. Adding Gumbel noise to the logits and taking the argmax is equivalent to categorical sampling, and the backward pass replaces the argmax with a softmax. F.gumbel_softmax(logits, tau=temperature, hard=True) does exactly this: one-hot codes forward, softmax gradients backward. The temperature is usually annealed from 1 down to about 0.1.
 - VQ-VAE: the encoder outputs d embeddings of size e, and each is replaced by the nearest of the k vectors in a trainable codebook of shape [k, e]. The backward pass treats this lookup as the identity function (the straight-through estimator). Training tends to be more stable.
-
-## 6. Walk through one GAN training iteration in PyTorch.
-
-Each iteration has two phases, each with its own optimizer. Here bce is nn.BCELoss() (the discriminator ends with a sigmoid), and ones and zeros are label tensors of shape [batch_size, 1]:
-
-```python
-# Phase 1: train the discriminator (real images → 1, fakes → 0)
-z = torch.randn(batch_size, codings_dim, device=device)
-fake = generator(z).detach()                # no gradients for the generator
-d_loss = bce(discriminator(real), ones) + bce(discriminator(fake), zeros)
-d_opt.zero_grad(); d_loss.backward(); d_opt.step()
-# Phase 2: train the generator to make the discriminator say "real"
-discriminator.requires_grad_(False)         # freeze the discriminator
-z = torch.randn(batch_size, codings_dim, device=device)
-g_loss = bce(discriminator(generator(z)), ones)
-g_opt.zero_grad(); g_loss.backward(); g_opt.step()
-discriminator.requires_grad_(True)
-```
-
-In phase 2 the fakes are deliberately labeled "real", and only the generator's weights change. The generator never sees a real image: all it learns from is the gradient flowing back through the discriminator.
 
 ## 7. How do experience replay and mini-batch discrimination help prevent mode collapse in GANs?
 

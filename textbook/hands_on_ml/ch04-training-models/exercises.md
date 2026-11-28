@@ -9,10 +9,10 @@ for the flashcard app.
 Each `##` heading is a flashcard front; the text under it is the back.
 Run `python3 textbook/flashcards/build_cards.py` after editing.
 
-### Hands-on exercises (not flashcards; do these in a notebook)
+### Hands-on exercises (not flashcards; they are coding problems in coding_problems.md)
 
-Summarized here; see the book for the full text. Solutions are in the same
-notebook unless noted.
+Summarized here; see the book for the full text. Each one is a problem in
+coding_problems.md, with the author's solution from the same notebook.
 
 - 12. Implement batch gradient descent with early stopping for softmax
   regression using only NumPy, and try it on the iris dataset.

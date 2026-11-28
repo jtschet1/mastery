@@ -3,7 +3,9 @@
 Supplementary flashcards for *Hands-On Machine Learning with Scikit-Learn
 and PyTorch* (Aurélien Géron), written by Claude from the book's text. They
 are not the author's. The author's own end-of-chapter exercises are in
-exercises.md; the two files together make 20 cards for this chapter.
+exercises.md; the two files together make 18 cards for this chapter. The
+cards that asked for code (2 and 7) moved to coding_problems.md, so the
+numbering here has gaps.
 
 Each `##` heading is a flashcard front; the text under it is the back.
 Run `python3 textbook/flashcards/build_cards.py` after editing.
@@ -13,22 +15,6 @@ Run `python3 textbook/flashcards/build_cards.py` after editing.
 θ̂ = (XᵀX)⁻¹Xᵀy gives, in closed form, the parameter vector that minimizes the MSE. X is the m × (n + 1) matrix of training instances with an extra column of 1s for the bias term, and y is the vector of targets. In NumPy, with X_b = add_dummy_feature(X): np.linalg.inv(X_b.T @ X_b) @ X_b.T @ y.
 
 LinearRegression is based on scipy.linalg.lstsq(), which computes θ̂ = X⁺y, where X⁺ is the Moore–Penrose pseudoinverse (np.linalg.pinv() computes it directly). X⁺ comes from the singular value decomposition X = UΣVᵀ: X⁺ = VΣ⁺Uᵀ, where Σ⁺ is Σ with values below a tiny threshold set to zero, the others inverted, and the result transposed. This is more efficient, and X⁺ is always defined, whereas XᵀX can't be inverted when m < n or some features are redundant. After fitting, the bias is in intercept_ and the feature weights are in coef_.
-
-## 2. Give the gradient of the MSE cost for linear regression in vectorized form, and sketch batch gradient descent in NumPy.
-
-∇θMSE(θ) = (2/m)·Xᵀ(Xθ − y): for each parameter θⱼ, the prediction errors multiplied by feature j, averaged over all m instances and doubled (X includes the bias column of 1s). The gradient points uphill, so each step goes the opposite way: θ ← θ − η·∇θMSE(θ), where η is the learning rate.
-
-```python
-eta, n_epochs = 0.1, 1000
-m = len(X_b)                          # X_b = X plus a bias column of 1s
-rng = np.random.default_rng(seed=42)
-theta = rng.standard_normal((2, 1))   # random init: bias + 1 weight
-for epoch in range(n_epochs):
-    gradients = 2 / m * X_b.T @ (X_b @ theta - y)
-    theta = theta - eta * gradients
-```
-
-It's called batch GD because every step uses the whole training set. Rather than guessing n_epochs, you can set it very high and stop as soon as the gradient vector's norm drops below a small tolerance ε, which means you're essentially at the minimum.
 
 ## 3. How does polynomial regression let a linear model fit nonlinear data, and what exactly does PolynomialFeatures add?
 
@@ -64,26 +50,6 @@ The difference lies in the penalty's gradient. Ridge adds 2αθᵢ/m, which fade
 - LogisticRegression(C=...): C is the inverse of the regularization strength, so a higher C means less regularization. It applies an ℓ2 penalty by default.
 
 Scale the features first (e.g., with StandardScaler), since these penalties are sensitive to feature scales, and use RidgeCV, LassoCV or ElasticNetCV to tune alpha quickly with built-in cross-validation.
-
-## 7. Sketch a basic early-stopping loop around an SGDRegressor, and explain why it uses partial_fit() and copy.deepcopy().
-
-Train one epoch at a time, measure the validation RMSE, and keep a copy of the best model seen so far (the inputs here are already expanded and scaled):
-
-```python
-from copy import deepcopy
-from sklearn.metrics import root_mean_squared_error
-
-sgd_reg = SGDRegressor(penalty=None, eta0=0.002, random_state=42)
-best_valid_rmse = float("inf")
-for epoch in range(500):
-    sgd_reg.partial_fit(X_train_prep, y_train)
-    val_error = root_mean_squared_error(y_valid, sgd_reg.predict(X_valid_prep))
-    if val_error < best_valid_rmse:
-        best_valid_rmse = val_error
-        best_model = deepcopy(sgd_reg)
-```
-
-partial_fit() runs a single round of training and continues where the previous call left off, whereas fit() would restart training and reset the learning schedule's iteration counter. deepcopy() copies the learned parameters as well as the hyperparameters; sklearn.base.clone() copies only the hyperparameters, giving an untrained model. This loop never actually stops early: it trains for all epochs and lets you roll back to best_model afterward.
 
 ## 8. Walk through logistic regression: how it estimates a probability, how it turns that into a class, and what cost function trains it.
 

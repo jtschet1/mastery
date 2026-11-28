@@ -3,8 +3,9 @@
 Supplementary flashcards for *Hands-On Machine Learning with Scikit-Learn
 and PyTorch* (Aurélien Géron), written by Claude from the book's text. They
 are not the author's. The author's exercises for this chapter are all
-hands-on coding (listed in exercises.md), so all 20 of this chapter's cards
-are here.
+hands-on coding (listed in exercises.md), so all 18 of this chapter's cards
+are here. Two cards whose answers were code (5 and 16) moved to
+coding_problems.md; the remaining cards keep their numbers.
 
 Each `##` heading is a flashcard front; the text under it is the back.
 Run `python3 textbook/flashcards/build_cards.py` after editing.
@@ -51,23 +52,6 @@ def is_id_in_test_set(identifier, test_ratio):
 ```
 
 With no ID column, use the row index (if new rows are only appended, never deleted) or build an ID from stable features.
-
-## 5. What is stratified sampling, and how do you stratify a train/test split on a continuous attribute such as median income?
-
-Stratified sampling divides the population into homogeneous subgroups (strata) and draws the right number of instances from each, so the test set keeps the full dataset's proportions for an attribute you know matters. It helps when the dataset is small relative to its number of attributes, where a purely random split can be skewed.
-
-A continuous attribute must first be binned into a modest number of categories (so each stratum has plenty of instances), then passed as stratify:
-
-```python
-housing_full["income_cat"] = pd.cut(housing_full["median_income"],
-                                    bins=[0., 1.5, 3.0, 4.5, 6., np.inf],
-                                    labels=[1, 2, 3, 4, 5])
-strat_train_set, strat_test_set = train_test_split(
-    housing_full, test_size=0.2, stratify=housing_full["income_cat"],
-    random_state=42)
-```
-
-Drop the helper column (income_cat) afterwards.
 
 ## 6. What does corr() tell you when exploring a dataset, and what are the blind spots of the standard correlation coefficient?
 
@@ -182,26 +166,6 @@ tree_rmses = -cross_val_score(tree_reg, housing, housing_labels,
 ```
 
 Scikit-Learn's cross-validation expects a utility function (greater is better), so the scorer returns negative RMSEs and you flip the sign. You get k scores, hence a mean and a standard deviation that tells you how precise the estimate is, which a single validation set can't. Here the tree's mean validation RMSE was about 66,600: zero training error but high validation error confirms overfitting. The price is k training runs.
-
-## 16. How do you grid-search the hyperparameters of a pipeline that bundles preprocessing and a model, and how do you read the results?
-
-Say full_pipeline has a "preprocessing" step (a ColumnTransformer containing a transformer named "geo") followed by a "random_forest" step. Pass GridSearchCV the pipeline and a param_grid (a dict, or a list of dicts explored one after the other). Nested hyperparameters are named by joining names with double underscores, so "preprocessing__geo__n_clusters" is the n_clusters of geo inside preprocessing:
-
-```python
-param_grid = [
-    {"preprocessing__geo__n_clusters": [5, 8, 10],
-     "random_forest__max_features": [4, 6, 8]},
-    {"preprocessing__geo__n_clusters": [10, 15],
-     "random_forest__max_features": [6, 8, 10]},
-]
-grid_search = GridSearchCV(full_pipeline, param_grid, cv=3,
-                           scoring="neg_root_mean_squared_error")
-grid_search.fit(housing, housing_labels)
-```
-
-That's (3×3 + 2×3) = 15 combinations × 3 folds = 45 training runs. Tuning preprocessing together with the model matters because their hyperparameters interact.
-
-To read the results: best_params_ is the winning combination, best_estimator_ the best pipeline retrained on the full training set (refit=True by default), and cv_results_ every score (wrap it in a DataFrame). If the best value sits at the edge of the grid, search beyond it.
 
 ## 17. When and why is RandomizedSearchCV preferable to GridSearchCV?
 

@@ -10,3 +10,7 @@ __pycache__/
 # textbook/**/*.mp3
 textbook/**/*.mp4
 textbook/**/*.wav
+
+# Dataset caches the coding problems download when run (ch02's housing data predates
+# this rule and stays tracked)
+textbook/**/datasets/

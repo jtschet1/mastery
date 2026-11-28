@@ -9,10 +9,9 @@ for the flashcard app.
 Each `##` heading is a flashcard front; the text under it is the back.
 Run `python3 textbook/flashcards/build_cards.py` after editing.
 
-### Hands-on exercises (not flashcards; do these in a notebook)
+### Hands-on exercises (not flashcards; they are coding problems in coding_problems.md)
 
-Summarized here; see the book for the full text. Solutions are in the same
-notebook unless noted.
+Summarized here; the full text, hints and solutions are in coding_problems.md.
 
 - 10. Cluster the Olivetti faces with k-means (stratified
   train/validation/test split, pick a good number of clusters) and inspect

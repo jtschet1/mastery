@@ -9,10 +9,11 @@ plain text for the flashcard app.
 Each `##` heading is a flashcard front; the text under it is the back.
 Run `python3 textbook/flashcards/build_cards.py` after editing.
 
-### Hands-on exercises (not flashcards; do these in a notebook)
+### Hands-on exercises (not flashcards; they are coding problems in coding_problems.md)
 
-Summarized here; see the book for the full text. Solutions are in the same
-notebook unless noted.
+Summarized here; see the book for the full text. Exercises 8 and 9 are
+coding problems in coding_problems.md, with the author's solutions from the
+same notebook. Exercise 10 is not a coding problem.
 
 - 8. Build your own CNN from scratch and get the highest accuracy you can on
   MNIST.

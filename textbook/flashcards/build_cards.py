@@ -29,6 +29,29 @@ Answers are plain text: hard-wrapped lines are joined, but "- " and "1. " list
 items stay on their own lines, and ``` fenced code blocks are kept line for line
 (the page shows them in a monospace font).
 
+A chapter folder can also hold coding_problems.md: problems you solve by
+writing code, shown on the page's "Coding problems" tab. One "##" per problem:
+
+    ## 3. Stratified k-fold by hand         <- problem title
+    Source: book exercise 4 (part 1 of 2)   <- or "flashcard a3", or "ours"
+    Solution: author                        <- or "ours"
+
+    What to build, in plain text (``` blocks allowed).
+
+    ### Starter                             <- optional: code the editor starts with
+    ```python
+    ...
+    ```
+
+    ### Hints                               <- one numbered item per step, in
+    1. Import StratifiedKFold and clone.       English / pseudocode, revealed
+    2. Loop over skfolds.split(X, y)...        one at a time
+
+    ### Solution                            <- reference solution: prose + code
+    ```python
+    ...
+    ```
+
 Usage:
     python3 textbook/flashcards/build_cards.py
 
@@ -57,6 +80,13 @@ LIST_ITEM = re.compile(r"^\s*(?:[-*•]|\d{1,2}[.)])\s+")
 # A card front: an H2 heading, with an optional "12." prefix we strip for display.
 CARD_HEADING = re.compile(r"^##\s+(?:(\d{1,3})\.\s*)?(.+?)\s*$", re.MULTILINE)
 FENCE = re.compile(r"^[ \t]*```.*?^[ \t]*```[ \t]*$", re.MULTILINE | re.DOTALL)
+
+PROBLEMS_FILE = "coding_problems.md"
+SECTION = re.compile(r"^###\s+(Starter|Hints|Solution)\s*$", re.MULTILINE | re.IGNORECASE)
+FIELD = re.compile(r"^(Source|Solution):\s*(.+?)\s*$", re.IGNORECASE)
+HINT_ITEM = re.compile(r"^\d{1,2}[.)]\s+")
+BOOK_SOURCE = re.compile(r"^book exercise\s+(\d+)(.*)$", re.IGNORECASE)
+CARD_SOURCE = re.compile(r"^flashcard\s+([ae]\d+)$", re.IGNORECASE)
 
 
 def normalize(text):
@@ -128,6 +158,89 @@ def parse_cards(path, kind, prefix):
     return cards, (title.group(1) if title else None)
 
 
+def outside_code(text, pattern):
+    """Matches of pattern that aren't inside a ``` code block."""
+    code = [fence.span() for fence in FENCE.finditer(text)]
+    return [m for m in pattern.finditer(text)
+            if not any(start <= m.start() < end for start, end in code)]
+
+
+def first_code_block(text):
+    fence = FENCE.search(text)
+    if not fence:
+        return ""
+    lines = textwrap.dedent(fence.group()).splitlines()[1:-1]
+    return "\n".join(line.rstrip() for line in lines)
+
+
+def parse_hints(text):
+    """One hint per numbered item; indented or wrapped lines continue the item."""
+    hints = []
+    for raw in text.strip().splitlines():
+        if HINT_ITEM.match(raw):
+            hints.append(HINT_ITEM.sub("", raw).strip())
+        elif raw.strip() and hints:
+            hints[-1] += " " + raw.strip()
+    return hints
+
+
+def parse_problems(path):
+    text = path.read_text()
+    headings = outside_code(text, CARD_HEADING)
+    problems, errors = [], []
+    for i, heading in enumerate(headings):
+        end = headings[i + 1].start() if i + 1 < len(headings) else len(text)
+        number = int(heading.group(1)) if heading.group(1) else i + 1
+        body = text[heading.end():end]
+
+        # Split the body at its "### Starter / Hints / Solution" headings.
+        marks = outside_code(body, SECTION)
+        parts = {"statement": body[:marks[0].start()] if marks else body}
+        for j, mark in enumerate(marks):
+            stop = marks[j + 1].start() if j + 1 < len(marks) else len(body)
+            parts[mark.group(1).lower()] = body[mark.end():stop]
+
+        # Leading "Source:" / "Solution:" lines are metadata, not the statement.
+        fields, lines = {}, parts["statement"].strip().splitlines()
+        while lines and (FIELD.match(lines[0]) or not lines[0].strip()):
+            field = FIELD.match(lines.pop(0))
+            if field:
+                fields[field.group(1).lower()] = field.group(2)
+
+        source = fields.get("source", "ours")
+        book, card = BOOK_SOURCE.match(source), CARD_SOURCE.match(source)
+        problem = {
+            "key": f"p{number}",
+            "n": number,
+            "title": normalize(heading.group(2)),
+            "source": "book" if book else "flashcard" if card else "ours",
+            "sourceLabel": (f"Book exercise {book.group(1)}{book.group(2)}" if book
+                            else f"From flashcard {card.group(1)}" if card
+                            else "Additional problem"),
+            "solutionBy": fields.get("solution", "ours").lower(),
+            "statement": normalize("\n".join(lines)),
+            "starter": first_code_block(parts.get("starter", "")),
+            "hints": parse_hints(parts.get("hints", "")),
+            "solution": normalize(parts.get("solution", "")),
+        }
+        for need in ("statement", "hints", "solution"):
+            if not problem[need]:
+                errors.append(f"problem {number} has no {need}")
+        if problem["solutionBy"] not in ("author", "ours"):
+            errors.append(f"problem {number}: 'Solution:' must be author or ours")
+        problems.append(problem)
+
+    keys = [p["key"] for p in problems]
+    duplicates = sorted({k for k in keys if keys.count(k) > 1})
+    if duplicates:
+        errors.append(f"duplicate problem numbers {duplicates}")
+    if errors:
+        sys.exit(f"  {path}:\n    " + "\n    ".join(errors))
+
+    title = TITLE.search(text)
+    return problems, (title.group(1) if title else None)
+
+
 def build_deck(folder):
     cards, title, sources = [], None, []
     for filename, kind, prefix in CARD_FILES:
@@ -140,7 +253,14 @@ def build_deck(folder):
         title = title or file_title
         sources.append(path.relative_to(REPO_ROOT).as_posix())
 
-    if not cards:
+    problems = []
+    if (folder / PROBLEMS_FILE).exists():
+        problems, problems_title = parse_problems(folder / PROBLEMS_FILE)
+        print(f"  {PROBLEMS_FILE}: {len(problems)} problems")
+        title = title or problems_title
+        sources.append((folder / PROBLEMS_FILE).relative_to(REPO_ROOT).as_posix())
+
+    if not cards and not problems:
         return None
 
     relative = folder.relative_to(REPO_ROOT).as_posix()
@@ -148,7 +268,9 @@ def build_deck(folder):
         "id": re.sub(r"[^a-z0-9]+", "-", relative.lower()).strip("-"),
         "title": title or folder.name,
         "sources": sources,
+        "folder": relative,
         "cards": cards,
+        "problems": problems,
     }
 
 
@@ -160,7 +282,7 @@ def chapter_order(folder):
 def chapter_folders():
     """Folders at textbook/<book>/<chapter>/ that hold at least one card file."""
     folders = set()
-    for name, _, _ in CARD_FILES:
+    for name in [name for name, _, _ in CARD_FILES] + [PROBLEMS_FILE]:
         for path in TEXTBOOK_DIR.rglob(name):
             if len(path.relative_to(TEXTBOOK_DIR).parts) == 3:
                 folders.add(path.parent)
@@ -193,7 +315,9 @@ def main():
         f"window.DECKS = {payload};\n"
     )
     total = sum(len(d["cards"]) for d in decks)
-    print(f"\nwrote {OUTPUT.relative_to(REPO_ROOT)}: {len(decks)} deck(s), {total} cards")
+    coding = sum(len(d["problems"]) for d in decks)
+    print(f"\nwrote {OUTPUT.relative_to(REPO_ROOT)}: {len(decks)} deck(s), "
+          f"{total} cards, {coding} coding problems")
 
 
 if __name__ == "__main__":

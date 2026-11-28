@@ -9,10 +9,10 @@ plain text for the flashcard app.
 Each `##` heading is a flashcard front; the text under it is the back.
 Run `python3 textbook/flashcards/build_cards.py` after editing.
 
-### Hands-on exercises (not flashcards; do these in a notebook)
+### Hands-on exercises (not flashcards; they are coding problems in coding_problems.md)
 
-Summarized here; see the book for the full text. Solutions are in the same
-notebook unless noted.
+Summarized here; coding_problems.md has the full text, split into five
+parts, with hints and the author's solutions from the same notebook.
 
 - 8. Deep learning on CIFAR10: a 20-layer, 100-neuron DNN with He init and
   Swish (nn.SiLU), trained with NAdam and early stopping; then compare

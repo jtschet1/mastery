@@ -11,10 +11,12 @@ The notebook numbers the hands-on exercises 8-10; they're 9-11 in the book.
 Each `##` heading is a flashcard front; the text under it is the back.
 Run `python3 textbook/flashcards/build_cards.py` after editing.
 
-### Hands-on exercises (not flashcards; do these in a notebook)
+### Hands-on exercises (not flashcards; they are coding problems in coding_problems.md)
 
-Summarized here; see the book for the full text. Solutions are in the same
-notebook unless noted.
+Summarized here; see the book for the full text. Exercises 9 and 10 are
+coding problems in coding_problems.md, with solutions written by Claude since
+the author has none yet; exercise 11 needs hardware and is not a coding
+problem.
 
 - 9. Use policy gradients to solve Gymnasium's LunarLander-v2. No author
   solution yet.

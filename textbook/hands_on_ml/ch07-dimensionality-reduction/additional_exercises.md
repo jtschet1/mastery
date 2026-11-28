@@ -3,7 +3,9 @@
 Supplementary flashcards for *Hands-On Machine Learning with Scikit-Learn
 and PyTorch* (Aurélien Géron), written by Claude from the book's text. They
 are not the author's. The author's own end-of-chapter exercises are in
-exercises.md; the two files together make 20 cards for this chapter.
+exercises.md; the two files together make 18 cards for this chapter. Cards 4
+and 8 asked for code, so they moved to coding_problems.md (the numbering
+keeps their gaps).
 
 Each `##` heading is a flashcard front; the text under it is the back.
 Run `python3 textbook/flashcards/build_cards.py` after editing.
@@ -19,20 +21,6 @@ The manifold hypothesis says that most real-world high-dimensional datasets lie 
 ## 3. How does PCA choose the axes it projects onto, and why is preserving variance a sensible criterion?
 
 PCA first finds the axis along which the training set has the most variance: the first principal component (PC). The second PC is the axis orthogonal to the first that accounts for the most remaining variance, the third is orthogonal to both, and so on, with as many PCs as the dataset has dimensions. Projecting onto the first d PCs therefore keeps as much variance as any d-dimensional hyperplane can, which should lose the least information. Equivalently, the maximum-variance axis is the one that minimizes the mean squared distance between the original points and their projections onto it, so PCA finds the hyperplane that lies closest to the data.
-
-## 4. Sketch PCA from scratch with NumPy: find the principal components, project the data down to d dimensions, and map it back.
-
-Center the data, compute its singular value decomposition X = UΣVᵀ, and read the principal components from the columns of V, which are the rows of Vᵀ, already ordered by explained variance:
-
-```python
-X_centered = X - X.mean(axis=0)       # PCA assumes centered data
-U, s, Vt = np.linalg.svd(X_centered)
-W2 = Vt[:2].T                         # W_d: the first d = 2 PCs as columns
-X2D = X_centered @ W2                 # project down to 2D
-X_recovered = X2D @ W2.T + X.mean(axis=0)
-```
-
-The projection is X_d-proj = X·W_d, with X centered and W_d holding the first d columns of V, and the inverse transformation is X_recovered = X_d-proj·W_dᵀ (plus the mean you subtracted). The mean squared distance between the original data and X_recovered is the reconstruction error. Scikit-Learn's PCA class centers the data for you, and its components_ attribute holds W_dᵀ, one row per principal component.
 
 ## 5. Why must you retrain a downstream model whenever you refit a PCA transformer, even on nearly the same data?
 
@@ -56,21 +44,6 @@ PCA(svd_solver="randomized") uses a stochastic algorithm that quickly approximat
 - otherwise it computes a full SVD.
 
 Set svd_solver="full" to force a full SVD, trading compute time for a slightly more precise result.
-
-## 8. How do you run PCA with Scikit-Learn on a training set that doesn't fit in memory?
-
-Use IncrementalPCA and feed it one mini-batch at a time with partial_fit() instead of calling fit() on the whole set:
-
-```python
-from sklearn.decomposition import IncrementalPCA
-
-inc_pca = IncrementalPCA(n_components=154)
-for X_batch in np.array_split(X_train, 100):
-    inc_pca.partial_fit(X_batch)
-X_reduced = inc_pca.transform(X_train)
-```
-
-Alternatively, store the data in a NumPy memmap, a binary file on disk that behaves like an in-memory array and loads only the parts that are needed, and call the usual fit() with a batch_size, e.g., IncrementalPCA(n_components=154, batch_size=batch_size).fit(X_mmap). Only the raw bytes are saved, so when reopening a memmap you must give its dtype and shape (without a shape, np.memmap() returns a 1D array).
 
 ## 9. Why does random projection work, and how does the Johnson–Lindenstrauss result pick the target number of dimensions?
 

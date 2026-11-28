@@ -11,9 +11,10 @@ swap theirs in.
 Each `##` heading is a flashcard front; the text under it is the back.
 Run `python3 textbook/flashcards/build_cards.py` after editing.
 
-### Hands-on exercises (not flashcards; do these in a notebook)
+### Hands-on exercises (not flashcards; they are coding problems in coding_problems.md)
 
-Summarized here; see the book for the full text.
+Summarized here; see the book for the full text. They are problems 7 to 10
+in coding_problems.md, scaled down, with solutions written by Claude.
 
 - 12. Fine-tune BERT for sentiment analysis on the IMDb dataset.
 - 13. Fine-tune GPT-2 on the Shakespeare dataset (from Chapter 14), then

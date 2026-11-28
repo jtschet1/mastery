@@ -3,27 +3,12 @@
 Supplementary flashcards for *Hands-On Machine Learning with Scikit-Learn
 and PyTorch* (Aurélien Géron), written by Claude from the book's text. They
 are not the author's. The author's own end-of-chapter exercises are in
-exercises.md; the two files together make 20 cards for this chapter.
+exercises.md; the two files together make 19 cards for this chapter. The
+card that asked for code (1) moved to coding_problems.md, so the numbering
+here starts at 2.
 
 Each `##` heading is a flashcard front; the text under it is the back.
 Run `python3 textbook/flashcards/build_cards.py` after editing.
-
-## 1. Sketch how to train a DecisionTreeClassifier on two iris features and export the fitted tree for Graphviz.
-
-```python
-from sklearn.datasets import load_iris
-from sklearn.tree import DecisionTreeClassifier, export_graphviz
-
-iris = load_iris(as_frame=True)
-features = ["petal length (cm)", "petal width (cm)"]
-X_iris, y_iris = iris.data[features].values, iris.target
-tree_clf = DecisionTreeClassifier(max_depth=2, random_state=42)
-tree_clf.fit(X_iris, y_iris)
-export_graphviz(tree_clf, out_file="iris_tree.dot", feature_names=features,
-                class_names=iris.target_names, rounded=True, filled=True)
-```
-
-In a Jupyter notebook, graphviz.Source.from_file("iris_tree.dot") displays the tree, and Graphviz's dot command-line tool converts .dot files to formats such as PNG or PDF. The fitted structure is also available programmatically through tree_clf.tree_. Both DecisionTreeClassifier and DecisionTreeRegressor handle missing values natively, so no imputer is needed.
 
 ## 2. How does a trained decision tree classify a new instance, and what do the samples, value and gini fields shown in each node mean?
 

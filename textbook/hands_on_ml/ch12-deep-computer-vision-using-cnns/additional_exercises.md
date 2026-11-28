@@ -3,7 +3,9 @@
 Supplementary flashcards for *Hands-On Machine Learning with Scikit-Learn
 and PyTorch* (Aurélien Géron), written by Claude from the book's text. They
 are not the author's. The author's own end-of-chapter exercises are in
-exercises.md; the two files together make 20 cards for this chapter.
+exercises.md; the two files together make 18 cards for this chapter. Cards
+6 and 8 asked for code, so they moved to coding_problems.md (the remaining
+cards keep their numbers).
 
 Each `##` heading is a flashcard front; the text under it is the back.
 Run `python3 textbook/flashcards/build_cards.py` after editing.
@@ -49,27 +51,6 @@ A residual unit adds its input x to the output of a small stack of layers, so to
 - At initialization the weights are small, so a plain stack of layers outputs values close to 0, whereas a residual unit outputs roughly a copy of its input. The network starts close to the identity function, which is often not far from the target, so training is much faster.
 - The signal can cross the whole network through the skip connections, so the network makes progress even while some layers haven't started learning; in backprop, the additions also pass gradients straight down to the lower layers.
 
-## 6. Sketch a ResNet-34 residual unit as a PyTorch nn.Module, and say how ResNet-34 stacks these units.
-
-The main path is conv, BN, ReLU, conv, BN. The skip path is the identity, unless the unit downsamples, in which case a strided 1×1 convolution plus BN reshapes the input. forward() adds the two paths, then applies ReLU:
-
-```python
-class ResidualUnit(nn.Module):
-    def __init__(self, c_in, c_out, stride=1):
-        super().__init__()
-        self.main = nn.Sequential(
-            nn.Conv2d(c_in, c_out, 3, stride, padding=1, bias=False),
-            nn.BatchNorm2d(c_out), nn.ReLU(),
-            nn.Conv2d(c_out, c_out, 3, padding=1, bias=False),
-            nn.BatchNorm2d(c_out))
-        self.skip = nn.Identity() if stride == 1 else nn.Sequential(
-            nn.Conv2d(c_in, c_out, 1, stride, bias=False), nn.BatchNorm2d(c_out))
-    def forward(self, x):
-        return torch.relu(self.main(x) + self.skip(x))
-```
-
-The convolutions have no bias because BN follows them. ResNet-34 starts with a 7×7 stride-2 convolution (with BN and ReLU) and a 3×3 stride-2 max pool, then stacks 3 units with 64 feature maps, 4 with 128, 6 with 256, and 3 with 512, using stride 2 in the first unit of each new size. It ends with global average pooling, flattening, and a dense output layer.
-
 ## 7. How does a depthwise separable convolution work, why is it cheaper than a regular one, and how do you build it in PyTorch?
 
 A regular convolutional filter looks for spatial and cross-channel patterns jointly. A depthwise separable convolution assumes they can be modeled separately: a depthwise convolution applies one spatial filter per input channel, then a pointwise (1×1) convolution mixes the channels. With k × k kernels, that's k²·C_in + C_in·C_out weights instead of k²·C_in·C_out: for 3×3 kernels with 256 channels in and out, about 68K instead of 590K. It uses less memory and computation and often performs better (Xception, MobileNet).
@@ -84,24 +65,6 @@ separable = nn.Sequential(
 ```
 
 Avoid it right after layers with few channels, such as the RGB input.
-
-## 8. How do you classify images with a pretrained TorchVision model, from loading the weights to reading off class names?
-
-Pick a weights enum, build the model with it, and preprocess with the transforms that come with those weights:
-
-```python
-weights = torchvision.models.ConvNeXt_Base_Weights.IMAGENET1K_V1
-model = torchvision.models.convnext_base(weights=weights).to(device)
-preprocess = weights.transforms()
-model.eval()
-with torch.no_grad():
-    logits = model(preprocess(images).to(device))
-top3_logits, top3_ids = logits.topk(k=3, dim=1)
-class_names = weights.meta["categories"]
-print([class_names[i] for i in top3_ids[0]])  # top 3 for the first image
-```
-
-The weights are downloaded once, then cached. weights.transforms() is safer than hand-rolled preprocessing: it resizes and crops images to the size the model expects and standardizes each color channel with the means and standard deviations used in training (ImageNet's). Switch to evaluation mode first, since models start in training mode, and turn off autograd. torchvision.models.list_models() lists the available architectures.
 
 ## 9. Walk through adapting a pretrained TorchVision classifier to a new set of classes and fine-tuning it.
 

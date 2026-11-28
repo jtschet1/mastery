@@ -3,7 +3,8 @@
 Supplementary flashcards for *Hands-On Machine Learning with Scikit-Learn
 and PyTorch* (Aurélien Géron), written by Claude from the book's text. They
 are not the author's. The book has no exercises for this appendix, so every
-card for it is here.
+card for it is here. The cards that asked for code (5 and 9) moved to
+coding_problems.md, so the numbering here has gaps.
 
 Each `##` heading is a flashcard front; the text under it is the back.
 Run `python3 textbook/flashcards/build_cards.py` after editing.
@@ -55,27 +56,6 @@ For ∂f/∂x at (3, 4), evaluate f(3 + ε, 4):
 
 So f(3, 4) = 42 and ∂f/∂x(3, 4) = 24. This is forward-mode autodiff computed numerically, without building a derivative graph. ∂f/∂y needs a second pass: f(3, 4 + ε) = 42 + 10ε.
 
-## 5. Sketch a minimal dual-number class in Python and use it to compute ∂f/∂x and ∂f/∂y for f(x, y) = x·x·y + y + 2 at (3, 4).
-
-Store the value and the ε coefficient, implement the dual-number rules for addition and multiplication, and promote plain numbers to dual numbers with an ε part of 0:
-
-```python
-class Dual:
-    def __init__(self, value, eps=0.0):
-        self.value, self.eps = value, eps
-    def __add__(self, o):
-        o = o if isinstance(o, Dual) else Dual(o)
-        return Dual(self.value + o.value, self.eps + o.eps)
-    def __mul__(self, o):
-        o = o if isinstance(o, Dual) else Dual(o)
-        return Dual(self.value * o.value, self.value * o.eps + self.eps * o.value)
-    __radd__, __rmul__ = __add__, __mul__
-
-f = lambda x, y: x * x * y + y + 2
-```
-
-To differentiate with respect to one input, give it an ε part of 1 and the others 0: f(Dual(3, 1), Dual(4)) has value 42 and eps 24.0, which is ∂f/∂x, and f(Dual(3), Dual(4, 1)).eps is 10.0, which is ∂f/∂y. Each input needs its own pass.
-
 ## 6. How many passes or function evaluations do finite differences, forward-mode, and reverse-mode autodiff need for the gradient of a loss with n parameters, and why?
 
 - Finite differences: n + 1 evaluations of the function, and the result is only approximate.
@@ -106,20 +86,6 @@ These two passes give every partial derivative, however many inputs there are. N
 - The reverse pass: loss.backward() walks the graph from the loss back to the leaves, applying the chain rule at each node, summing contributions when a tensor was used several times, and adding the results into each leaf's .grad attribute.
 
 A fresh graph is recorded on every forward pass, containing only the operations that actually ran, so Python loops and conditionals just work. Autodiff also copes with functions that aren't differentiable everywhere, as long as they're differentiable at the points where you evaluate them.
-
-## 9. How do you compute second-order derivatives with PyTorch's autograd?
-
-Use torch.autograd.grad(), which returns the gradients instead of accumulating them into .grad, with create_graph=True so that the gradient computation is itself recorded as a graph you can differentiate again:
-
-```python
-x = torch.tensor(3.0, requires_grad=True)
-y = torch.tensor(4.0, requires_grad=True)
-f = x * x * y + y + 2
-dfdx, dfdy = torch.autograd.grad(f, [x, y], create_graph=True)  # 2xy = 24, x² + 1 = 10
-d2f_dx2, d2f_dxdy = torch.autograd.grad(dfdx, [x, y])            # 2y = 8, 2x = 6
-```
-
-Two gotchas: by default a graph is freed once it's been backpropagated through, so pass retain_graph=True if you need to go through the same graph again; and if an input doesn't affect the output (e.g., differentiating ∂f/∂y = x² + 1 with respect to y), grad() raises an error unless you pass allow_unused=True, in which case it returns None for that input.
 
 ## 10. Why does reverse-mode autodiff make training use much more memory than inference, and how can you trade computation for memory?
 

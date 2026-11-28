@@ -12,10 +12,10 @@ from the book's TensorFlow edition with what this edition uses.
 Each `##` heading is a flashcard front; the text under it is the back.
 Run `python3 textbook/flashcards/build_cards.py` after editing.
 
-### Hands-on exercises (not flashcards; do these in a notebook)
+### Hands-on exercises (not flashcards; they are coding problems in coding_problems.md)
 
-Summarized here; see the book for the full text. Solutions are in the same
-notebook unless noted.
+Summarized here; see the book for the full text. They are problems 9 and 10
+in coding_problems.md, with solutions written by Claude.
 
 - 7. Generate strings from an embedded Reber grammar (about half valid, half
   not) and train an RNN to tell whether a string follows the grammar. No

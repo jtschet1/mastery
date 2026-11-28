@@ -4,7 +4,9 @@ Supplementary flashcards for *Hands-On Machine Learning with Scikit-Learn
 and PyTorch* (Aurélien Géron), written by Claude from the book's text. They
 are not the author's. The author's end-of-chapter questions are in
 exercises.md, with answers written by Claude, since the author hasn't
-published any; the two files together make 20 cards for this chapter.
+published any. The two files together made 20 cards for this chapter; two
+cards that asked for code (5 and 7) moved to coding_problems.md, so 18
+remain and the numbering has gaps.
 
 Each `##` heading is a flashcard front; the text under it is the back.
 Run `python3 textbook/flashcards/build_cards.py` after editing.
@@ -53,29 +55,6 @@ similarities = model.similarity(embeddings, embeddings)  # [N, N] matrix
 
 The same embeddings power semantic search (embed the documents once, embed each query, return the nearest documents, often from a vector database), text clustering (e.g., k-means or HDBSCAN on the embeddings), and reranking an existing search engine's results.
 
-## 5. How do you load a pretrained causal language model with the Transformers library and generate text from a prompt?
-
-Load the tokenizer and the model, then wrap tokenization, generate() and decoding in a helper:
-
-```python
-from transformers import AutoTokenizer, AutoModelForCausalLM
-
-tokenizer = AutoTokenizer.from_pretrained("gpt2")
-model = AutoModelForCausalLM.from_pretrained("gpt2", device_map="auto", dtype="auto")
-
-def generate(prompt, max_new_tokens=50, **kwargs):
-    inputs = tokenizer(prompt, return_tensors="pt").to(model.device)
-    outputs = model.generate(**inputs, max_new_tokens=max_new_tokens,
-                             pad_token_id=tokenizer.eos_token_id, **kwargs)
-    return tokenizer.decode(outputs[0], skip_special_tokens=True)
-```
-
-- AutoModelForCausalLM picks the right class for the checkpoint (GPT2LMHeadModel here).
-- device_map="auto" places the model on the best available device, even sharding it across GPUs if it's too big for one.
-- dtype="auto" picks the weight type from the checkpoint and your hardware, typically 16-bit floats on a modern GPU: half the memory, and faster.
-- GPT-2 was pretrained without a padding token, so the end-of-sequence token is reused for padding. Decoder-only models are often padded on the left, since new tokens get appended on the right.
-- The output starts with the prompt, so slice it off if you only want the continuation.
-
 ## 6. State the DPO loss and explain its terms. Why is DPO often preferred to RLHF?
 
 For a prompt x with a human-preferred (chosen) answer y_c and a rejected answer y_r:
@@ -88,25 +67,6 @@ J(θ) = −log σ(β·[δ(y_c) − δ(y_r)]), where δ(y) = log p_θ(y | x) − 
 - β (typically 0.1 to 0.5) sets the sigmoid's steepness: a high β keeps the model close to the reference, a low β follows the preferences more.
 
 It's roughly equivalent to RLHF but needs no separate reward model and no reinforcement learning (PPO), so it's simpler, more stable and more data efficient. Compute log σ with F.logsigmoid() for numerical stability.
-
-## 7. How do you compute the log-probability that a causal language model assigns to each sequence in a padded batch?
-
-The logits at position t predict token t + 1, so align logits[:, :-1] with the targets input_ids[:, 1:]. You could apply F.log_softmax() and pick each target's value with torch.gather(), but F.cross_entropy() does both in one step:
-
-```python
-logits = model(**encodings).logits  # [B, L, vocab_size]
-targets = encodings.input_ids[:, 1:]  # the next token at each position
-token_log_probas = -F.cross_entropy(
-    logits[:, :-1].permute(0, 2, 1), targets, reduction="none")  # [B, L-1]
-mask = encodings.attention_mask
-valid = mask[:, :-1] * mask[:, 1:]  # skip pairs involving padding
-seq_log_probas = (token_log_probas * valid).sum(dim=1)  # [B]
-```
-
-- permute(0, 2, 1) because cross_entropy expects the class dimension at index 1.
-- reduction="none" keeps one value per token instead of the mean.
-- The minus sign turns the negative log-likelihood back into a log-probability.
-- Summing gives the log-probability of the whole sequence. For DPO you can score prompt plus answer instead of the answer alone, since log p(xy) = log p(x) + log p(y | x) and the log p(x) terms cancel between the chosen and rejected answers.
 
 ## 8. How can you guarantee that an LLM's output is valid JSON, or follows any other grammar?
 

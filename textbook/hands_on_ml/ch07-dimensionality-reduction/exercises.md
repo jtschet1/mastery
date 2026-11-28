@@ -9,10 +9,9 @@ text for the flashcard app.
 Each `##` heading is a flashcard front; the text under it is the back.
 Run `python3 textbook/flashcards/build_cards.py` after editing.
 
-### Hands-on exercises (not flashcards; do these in a notebook)
+### Hands-on exercises (not flashcards; they are coding problems in coding_problems.md)
 
-Summarized here; see the book for the full text. Solutions are in the same
-notebook unless noted.
+Summarized here; the full text, hints and solutions are in coding_problems.md.
 
 - 9. Time a random forest on MNIST with and without PCA (95% variance) and
   compare accuracy; then repeat with an SGDClassifier.

@@ -11,9 +11,9 @@ the source of truth for how they want to practice. Read it before assisting in t
   and progress trackers. The user edits this over time as they learn.
 - `problems/` — individual problem work, one notebook per problem, grouped by source
   (`problems/leetcode/`, `problems/leetcode/75/`, `problems/bctci/`).
-- `textbook/` — chapter-by-chapter study: notes, the book's end-of-chapter exercises, and
-  our additional cards, plus a small flashcard app that turns them into one study deck per
-  chapter.
+- `textbook/` — chapter-by-chapter study: notes, theory flashcards (the book's
+  end-of-chapter questions plus our additional cards), and coding problems, plus a small
+  study app that turns them into one deck per chapter with a flashcard tab and a coding tab.
   See the conventions below.
 
 ## How to help in this directory
@@ -70,6 +70,7 @@ textbook/
       notes.ipynb    # notes, worked examples, scratch implementations
       exercises.md             # the book's end-of-chapter conceptual questions + answers
       additional_exercises.md  # our own cards on the chapter (not the author's)
+      coding_problems.md       # coding track: book's coding exercises + ours, with hints and solutions
     appA-autodiff/   # appendices use appX- and sort after the chapters
     handson-mlp-main/  # the author's repo (Apache 2.0): notebooks + exercise solutions
 ```
@@ -77,17 +78,23 @@ textbook/
 Keep the `chNN-` prefix so chapters sort in reading order. Notes can be split across
 several notebooks in the folder if a chapter warrants it. `exercises.md` answers
 come from the author's published solutions where they exist, and each file's intro
-paragraph says where its answers came from. The book's coding exercises aren't cards;
-each `exercises.md` intro lists them so they can be done in a notebook.
+paragraph says where its answers came from.
+
+Each chapter has two tracks. Flashcards are theory only: can the user explain it in plain
+English? Anything that asks them to implement, write, or recite code is a coding problem
+instead and lives in `coding_problems.md` (see below). Don't write flashcards whose answer
+is code. The book's coding exercises aren't cards; each `exercises.md` intro lists them,
+and they are problems in `coding_problems.md`.
 
 Keep the author's authority separate from ours: `exercises.md` holds the book's
 questions (verbatim) and the author's answers. Where the author hasn't published
 answers (Hands-On ML chapters 15, 16 and 18), we write them from the chapter text,
 and the file's intro says those answers are ours, not the author's; if the author
 publishes solutions later, swap theirs in. Cards we write from scratch go in
-`additional_exercises.md`, which tops each chapter up to 20 cards in total (the
-author's questions count) and covers what the book's exercises don't: concepts,
-library APIs and syntax, and code structure.
+`additional_exercises.md`, which covers what the book's exercises don't. Chapters
+were topped up to 20 cards in total (the author's questions count); the code cards
+among them have since moved to `coding_problems.md` without being replaced, so
+counts are lower and card numbers have gaps. Leave the gaps (see Flashcards below).
 Appendices, which have no exercises, get an `additional_exercises.md` sized to their
 length.
 
@@ -111,11 +118,47 @@ answer under it yet is skipped with a warning, which makes it fine to stub out a
 chapter's questions before writing answers.
 
 
+### Coding problems
+
+`coding_problems.md` holds the chapter's coding track, one `##` per problem:
+
+    ## 3. Stratified k-fold cross-validation by hand
+    Source: flashcard a3
+    Solution: ours
+
+    What to build, the data to use, what to print. Plain text, ``` blocks allowed.
+
+    ### Starter
+    (optional: one ```python block the editor starts with)
+
+    ### Hints
+    1. One numbered item per step, in English / pseudocode, in order.
+    2. Following all of them should reproduce the solution, without pasting its code.
+
+    ### Solution
+    Prose, then one ```python block that runs top to bottom as a script from the
+    chapter folder, then an "Expected output:" line.
+
+`Source:` says where the problem came from and is shown on the page: `book exercise N`
+(optionally `(part i of k)` when a long exercise is split), `flashcard aN` / `flashcard eN`
+(a former card, by its old number), or `ours`. `Solution:` is `author` (condensed from the
+author's notebook) or `ours`; keep that honest, as with the flashcards. The file's intro
+says which book exercises were left out and why. Same plain-text rules as cards. Problems
+are keyed by number (`p3`), so add new ones at the end rather than renumbering.
+
+On the page, Hint reveals the hints one at a time, Show solution reveals the reference
+solution (and can run it), and Run executes the editor's code. Run only works when the
+page is served by `python3 textbook/flashcards/serve.py` (it runs the code with the
+repo's `.venv` in the chapter folder, streams the output, and shows matplotlib figures);
+opened as a file, everything else works. When helping with a coding problem in chat,
+same spirit as the page: nudge with the hints before showing the solution.
+
 ### Flashcards
 
-`textbook/flashcards/index.html` is a standalone study page — no server, no dependencies,
-just open it in a browser. After adding or editing any `exercises.md` or
-`additional_exercises.md`:
+`textbook/flashcards/index.html` is a standalone study page — no dependencies; open it
+in a browser, or run `python3 textbook/flashcards/serve.py` to also get the Run button
+for coding problems. After adding or editing any `exercises.md`,
+`additional_exercises.md` or `coding_problems.md`:
 
 ```
 python3 textbook/flashcards/build_cards.py
@@ -124,9 +167,11 @@ python3 textbook/flashcards/build_cards.py
 That regenerates `textbook/flashcards/cards.js`; it's generated output, so don't
 hand-edit it. Each chapter folder becomes one deck, with its `exercises.md` cards
 (labelled "Book exercise N") followed by its `additional_exercises.md` cards
-("Additional exercise N"). Study progress (got it / review again) is stored in the
+("Additional exercise N"), and its `coding_problems.md` problems on a separate tab.
+Study progress (got it / review again) is stored in the
 browser's localStorage, keyed by the chapter folder path plus the card's number (`e4`,
-`a12`). So renaming or moving
+`a12`, `p3`), and so is the code typed into each problem's editor. localStorage is per
+address, so the file:// page and http://localhost:8765 keep separate progress. Renaming or moving
 a chapter folder resets that chapter's progress, and renumbering cards shuffles which
 cards count as known. Add new cards at the end of a file rather than renumbering.
 

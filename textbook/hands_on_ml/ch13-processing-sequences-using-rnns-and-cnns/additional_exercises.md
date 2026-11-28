@@ -3,7 +3,9 @@
 Supplementary flashcards for *Hands-On Machine Learning with Scikit-Learn
 and PyTorch* (Aurélien Géron), written by Claude from the book's text. They
 are not the author's. The author's own end-of-chapter exercises are in
-exercises.md; the two files together make 20 cards for this chapter.
+exercises.md; the two files together make 17 cards for this chapter. Cards
+5, 6 and 7 asked for code, so they moved to coding_problems.md (the
+remaining cards keep their numbers).
 
 Each `##` heading is a flashcard front; the text under it is the back.
 Run `python3 textbook/flashcards/build_cards.py` after editing.
@@ -51,65 +53,6 @@ The first sum is the autoregressive part (the last p values, learned weights α�
 
 - ARIMA first differences the series d times (the order of integration): one round turns a linear trend into a constant, and d rounds remove polynomial trends up to degree d. It applies ARMA to the result, then adds back what differencing subtracted.
 - SARIMA also models a seasonal pattern of period s: P, D and Q play the roles of p, d and q at lags s, 2s, 3s, and so on (seven hyperparameters in total).
-
-## 5. How do you fit a SARIMA model with statsmodels and forecast the next day, and how does the chapter evaluate and tune it?
-
-The ARIMA class covers the whole ARMA family. Unlike Scikit-Learn, you pass the data to the constructor, not to fit():
-
-```python
-from statsmodels.tsa.arima.model import ARIMA
-
-rail_series = df.loc["2019-01-01":"2019-05-31"]["rail"].asfreq("D")
-model = ARIMA(rail_series,
-              order=(1, 0, 0),              # p, d, q
-              seasonal_order=(0, 1, 1, 7))  # P, D, Q, s
-model = model.fit()
-y_pred = model.forecast()  # forecast for the next day
-```
-
-asfreq("D") sets the daily frequency explicitly; otherwise statsmodels has to guess it and warns. One day's forecast proves little, so the chapter loops over every day from March to May 2019, refitting on the data up to that day and forecasting the next one, then computes the MAE over the period (it clearly beats naive forecasting). To pick hyperparameters, grid search small values (p, q, P, Q usually 0 to 2; d and D usually 0 or 1; s is the main seasonal period, 7 here) and keep the lowest MAE. ACF/PACF analysis or the AIC/BIC are more principled alternatives.
-
-## 6. Sketch the chapter's TimeSeriesDataset, and explain how it turns one long series into training batches for an RNN.
-
-Every run of window_length consecutive values becomes an input, and the value right after it becomes the target:
-
-```python
-class TimeSeriesDataset(torch.utils.data.Dataset):
-    def __init__(self, series, window_length):
-        self.series = series  # shape [length, n_features]
-        self.window_length = window_length
-
-    def __len__(self):
-        return len(self.series) - self.window_length
-
-    def __getitem__(self, idx):
-        end = idx + self.window_length  # first index after the window
-        return self.series[idx:end], self.series[end]
-```
-
-Keep the series 2D even when it's univariate (the chapter uses df[["rail"]] rather than df["rail"]), so a DataLoader yields batches of shape [batch, window_length, n_features], which is what a recurrent layer with batch_first=True expects. The training loader uses shuffle=True, which shuffles whole windows (so batches are closer to IID), not the values inside them. Split the training, validation and test sets across time, and scale the values to roughly the 0–1 range (the chapter divides ridership by one million).
-
-## 7. Sketch the chapter's sequence-to-vector forecaster built on nn.RNN, and explain what nn.RNN returns.
-
-An nn.RNN layer, then a linear head applied to the last time step's output:
-
-```python
-class SimpleRnnModel(nn.Module):
-    def __init__(self, input_size, hidden_size, output_size):
-        super().__init__()
-        self.rnn = nn.RNN(input_size, hidden_size, batch_first=True)
-        self.output = nn.Linear(hidden_size, output_size)
-
-    def forward(self, X):  # X: [batch, time, input_size]
-        outputs, last_state = self.rnn(X)
-        return self.output(outputs[:, -1])
-```
-
-nn.RNN returns two tensors:
-- outputs: the top layer's hidden state at every time step, [batch, time, hidden_size].
-- last_state: each layer's hidden state after the final step, [num_layers, batch, hidden_size]. batch_first doesn't apply to it.
-
-The head is needed for two reasons: the hidden state has hidden_size values while the target has output_size, and tanh (nn.RNN's default activation) only outputs values between −1 and 1, while the targets can exceed 1. nn.RNN starts from a zero hidden state and uses cuDNN's optimized kernels on Nvidia GPUs, so it's much faster than a hand-written loop over time steps.
 
 ## 8. How can a model trained to forecast one step ahead produce a 14-day forecast, and what's the catch?
 

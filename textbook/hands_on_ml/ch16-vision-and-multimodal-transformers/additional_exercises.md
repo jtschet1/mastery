@@ -4,7 +4,9 @@ Supplementary flashcards for *Hands-On Machine Learning with Scikit-Learn
 and PyTorch* (Aurélien Géron), written by Claude from the book's text. They
 are not the author's. The author's end-of-chapter questions are in
 exercises.md, with answers written by Claude, since the author hasn't
-published any; the two files together make 20 cards for this chapter.
+published any. The two files together made 20 cards for this chapter; two
+cards that asked for code (2 and 7) moved to coding_problems.md, so 18
+remain and the numbering has gaps.
 
 Each `##` heading is a flashcard front; the text under it is the back.
 Run `python3 textbook/flashcards/build_cards.py` after editing.
@@ -18,21 +20,6 @@ An inductive bias is an assumption about the data that a model makes implicitly 
 - Even chopping an image into patches injects a bias toward proximity: nearby pixels are assumed to be more strongly correlated than distant ones.
 
 Correct biases act as built-in knowledge, so the model needs less training data; wrong ones hurt performance however much data you have. Transformers make few assumptions, so they must learn such regularities from the data and need far more of it than CNNs. Given enough data, though, a low-bias model is flexible enough to discover patterns that a strongly biased one would miss.
-
-## 2. How do you turn a batch of images into a ViT's input tokens in PyTorch (patch embeddings, class token, positional embeddings)?
-
-A Conv2d whose kernel_size and stride both equal the patch size is equivalent to chopping the image into non-overlapping patches, flattening each one, and applying the same linear layer to all of them. Its output is a feature map, so flatten the spatial dimensions and move the embedding dimension last:
-
-```python
-patch_embed = nn.Conv2d(3, embed_dim, kernel_size=16, stride=16)
-Z = patch_embed(images)  # [B, E, 14, 14] for 224 × 224 images
-Z = Z.flatten(start_dim=2).transpose(1, 2)  # [B, 196, E]
-cls = cls_token.expand(Z.shape[0], -1, -1)  # [1, 1, E] → [B, 1, E]
-Z = torch.cat((cls, Z), dim=1)  # [B, 197, E]
-Z = Z + pos_embed  # pos_embed is [1, 197, E], broadcast across the batch
-```
-
-cls_token and pos_embed are nn.Parameter tensors initialized with small random values (e.g., a standard deviation of 0.02). The tokens then go through an nn.TransformerEncoder (built with batch_first=True, here with activation="gelu"), and only the class token's output, Z[:, 0], is normalized and passed to the classification head.
 
 ## 3. Walk through fine-tuning a pretrained ViT for image classification with the Hugging Face Trainer, including the gotchas.
 
@@ -65,23 +52,6 @@ The streams are connected by pairs of co-attention layers: in each pair, one str
 4. Treat each row as an m-way classification whose correct class is the diagonal entry (caption i goes with image i), and compute its cross-entropy; do the same for each column, and average.
 
 This pulls matching pairs together and pushes mismatched pairs apart. Ideally, matches score near +1 and mismatches near 0 rather than −1, since unrelated high-dimensional vectors are nearly orthogonal. Every other caption in the batch serves as a negative example, so the method needs very large batches (CLIP used 32,768 pairs); with too few negatives, the model can overfit details of the positive pairs.
-
-## 7. How do you use CLIP for zero-shot image classification with the Transformers library, both via a pipeline and by hand?
-
-The pipeline does everything in one call:
-
-```python
-from transformers import pipeline
-
-clip = pipeline(task="zero-shot-image-classification",
-                model="openai/clip-vit-base-patch32")
-results = clip(image_url, candidate_labels=["cricket", "ladybug", "spider"],
-               hypothesis_template="This is a photo of a {}.")
-```
-
-By hand, call a CLIPProcessor on the captions and the image (text=captions, images=[image], return_tensors="pt", padding=True), pass the result to a CLIPModel, and read outputs.image_embeds and outputs.text_embeds, which are already ℓ2-normalized. Then image_embeds @ text_embeds.T gives the cosine similarities; multiply them by clip_model.logit_scale.exp() (the learned inverse temperature, about 100) and apply a softmax to get probabilities. If you encode images and text separately with get_image_features() and get_text_features(), normalize the features yourself.
-
-Caption-like prompts such as "This is a photo of a ladybug" work better than bare labels because CLIP was trained on web captions; if you don't pass a hypothesis_template, the pipeline still wraps each label in a similar caption template.
 
 ## 8. How does Flamingo add visual inputs to a frozen pretrained LLM without disrupting it at the start of training?
 

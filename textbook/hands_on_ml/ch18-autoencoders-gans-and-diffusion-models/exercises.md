@@ -11,9 +11,10 @@ swap theirs in.
 Each `##` heading is a flashcard front; the text under it is the back.
 Run `python3 textbook/flashcards/build_cards.py` after editing.
 
-### Hands-on exercises (not flashcards; do these in a notebook)
+### Hands-on exercises (not flashcards; they are coding problems in coding_problems.md)
 
-Summarized here; see the book for the full text.
+Summarized here; see the book for the full text. Each one is a coding
+problem (or two) in coding_problems.md, scaled down to run in a minute or two.
 
 - 10. Pretrain an image classifier with a denoising autoencoder (MNIST or
   CIFAR10): check the reconstructions and what activates each coding neuron,

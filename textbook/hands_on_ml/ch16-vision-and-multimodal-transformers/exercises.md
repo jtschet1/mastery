@@ -11,9 +11,12 @@ swap theirs in.
 Each `##` heading is a flashcard front; the text under it is the back.
 Run `python3 textbook/flashcards/build_cards.py` after editing.
 
-### Hands-on exercises (not flashcards; do these in a notebook)
+### Hands-on exercises (not flashcards; they are coding problems in coding_problems.md)
 
-Summarized here; see the book for the full text.
+Summarized here; see the book for the full text. Exercise 12 is problems 7
+and 8 in coding_problems.md, with solutions written by Claude. Exercises 13
+and 14 need your own photo library, so they aren't coding problems; do
+them in a notebook.
 
 - 12. Fine-tune a pretrained ViT on Food 101 (torchvision.datasets.Food101);
   compare with zero-shot CLIP.

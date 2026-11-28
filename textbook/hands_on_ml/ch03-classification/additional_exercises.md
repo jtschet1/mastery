@@ -3,8 +3,9 @@
 Supplementary flashcards for *Hands-On Machine Learning with Scikit-Learn
 and PyTorch* (Aurélien Géron), written by Claude from the book's text. They
 are not the author's. The author's exercises for this chapter are all
-hands-on coding (listed in exercises.md), so all 20 of this chapter's cards
-are here.
+hands-on coding (listed in exercises.md), so all 17 of this chapter's cards
+are here. Three cards that asked for code (3, 8 and 18) moved to
+coding_problems.md; the remaining cards keep their numbers.
 
 Each `##` heading is a flashcard front; the text under it is the back.
 Run `python3 textbook/flashcards/build_cards.py` after editing.
@@ -18,22 +19,6 @@ mnist.data has shape (70000, 784): each row is a 28 × 28 image flattened into p
 ## 2. Why can a 5-detector with over 95% cross-validated accuracy still be a poor classifier?
 
 Only about 10% of MNIST images are 5s, so a DummyClassifier that always predicts the most frequent class ("not 5") scores about 91% accuracy without ever detecting a 5. On skewed datasets, where some classes are much more frequent than others, accuracy mostly reflects the class balance rather than how well the model finds the rare class. Compare against such a baseline, and judge the model with metrics focused on the positive class: the confusion matrix, precision and recall, and PR or ROC curves. Accuracy is fine when classes are balanced, as with the ten digits in the multiclass task.
-
-## 3. Sketch stratified k-fold cross-validation implemented by hand, and explain the role of each piece.
-
-When you need more control than cross_val_score() offers, write the loop yourself:
-
-```python
-skfolds = StratifiedKFold(n_splits=3)  # shuffle=True if not already shuffled
-for train_index, test_index in skfolds.split(X_train, y_train_5):
-    clone_clf = clone(sgd_clf)
-    clone_clf.fit(X_train[train_index], y_train_5[train_index])
-    y_pred = clone_clf.predict(X_train[test_index])
-    n_correct = sum(y_pred == y_train_5[test_index])
-    print(n_correct / len(y_pred))  # accuracy on this fold
-```
-
-StratifiedKFold produces folds that each keep a representative ratio of every class, and its split() method yields index arrays rather than data. clone() (from sklearn.base) creates a fresh, unfitted copy with the same hyperparameters, so each fold trains from scratch and the original estimator stays untouched. Each iteration trains on the other folds, predicts the held-out fold, and prints that fold's accuracy.
 
 ## 4. How do you get a confusion matrix without touching the test set, and how do you read a binary one?
 
@@ -66,21 +51,6 @@ But F1 favors classifiers whose precision and recall are similar, and many appli
 A classifier such as SGDClassifier computes a score for each instance with its decision function (decision_function()) and predicts positive when the score exceeds a threshold (0 for SGDClassifier's predict()). Picture the instances sorted by score: raising the threshold turns some false positives into true negatives, which usually increases precision, but also turns some true positives into false negatives, which decreases recall. Lowering it does the opposite.
 
 Recall can only go down as the threshold rises, so its curve is smooth. Precision usually goes up but can dip: if raising the threshold drops a true positive while a false positive stays above it, precision can fall from 4/5 to 3/4. That's why the precision curve looks bumpier. Neither improves for free, so you choose the threshold that fits your application.
-
-## 8. Walk through choosing a decision threshold that achieves 90% precision, in code.
-
-Get out-of-sample decision scores instead of predictions, compute precision and recall for every threshold, and take the lowest threshold that reaches 90% precision:
-
-```python
-y_scores = cross_val_predict(sgd_clf, X_train, y_train_5, cv=3,
-                             method="decision_function")
-precisions, recalls, thresholds = precision_recall_curve(y_train_5, y_scores)
-idx = (precisions >= 0.90).argmax()  # index of the first True
-threshold_90 = thresholds[idx]
-y_train_pred_90 = (y_scores >= threshold_90)
-```
-
-argmax() on a boolean array returns the first index of the maximum, i.e., the first True. precision_recall_curve() appends a final precision of 1 and recall of 0 (an infinite threshold), so precisions and recalls have one more element than thresholds; drop it with [:-1] when plotting them against thresholds. Then check what it costs: here recall fell to about 48%. If someone asks for 99% precision, ask "at what recall?"
 
 ## 9. What do FixedThresholdClassifier and TunedThresholdClassifierCV do, and why use them rather than thresholding scores by hand?
 
@@ -151,21 +121,6 @@ SGDClassifier is a linear model: it assigns a weight per class to each pixel and
 Two remedies:
 - Preprocess the images so they're well centered and not too rotated, which is hard because you must estimate each image's rotation.
 - Data augmentation: add slightly shifted and rotated copies of the training images, forcing the model to tolerate such variations. It's much simpler.
-
-## 18. Show how to train and evaluate a multilabel classifier in Scikit-Learn.
-
-Build a 2D target with one column per binary label, and use a classifier that supports multilabel classification natively (not all do), such as KNeighborsClassifier:
-
-```python
-y_train_large = (y_train >= "7")
-y_train_odd = (y_train.astype("int8") % 2 == 1)
-y_multilabel = np.c_[y_train_large, y_train_odd]
-knn_clf = KNeighborsClassifier()
-knn_clf.fit(X_train, y_multilabel)
-knn_clf.predict([some_digit])  # array([[False, True]]): not large, odd
-```
-
-The right metric depends on the project. A common approach computes a binary metric for each label and averages it: f1_score(y_multilabel, y_train_knn_pred, average="macro"), with predictions from cross_val_predict(), treats all labels as equally important, while average="weighted" weights each label by its support (the number of instances that have it), useful when, say, Alice appears in far more photos than Bob.
 
 ## 19. What problem does ClassifierChain solve for multilabel classification, and what does its cv argument change?
 

@@ -3,7 +3,9 @@
 Supplementary flashcards for *Hands-On Machine Learning with Scikit-Learn
 and PyTorch* (Aurélien Géron), written by Claude from the book's text. They
 are not the author's. The author's own end-of-chapter exercises are in
-exercises.md; the two files together make 20 cards for this chapter.
+exercises.md; the two files together make 19 cards for this chapter. Card 6
+asked for code, so it moved to coding_problems.md (the numbering keeps its
+gap).
 
 Each `##` heading is a flashcard front; the text under it is the back.
 Run `python3 textbook/flashcards/build_cards.py` after editing.
@@ -41,27 +43,6 @@ ReLU(z) = max(0, z) has flaws: it isn't differentiable at z = 0 (the abrupt chan
 - Output neurons: one per value to predict, e.g., two for an object's center coordinates, or four to add its bounding box's width and height.
 - Output activation: usually none, so the model can output any value. Use ReLU or softplus(z) = log(1 + exp(z)), a smooth variant of ReLU, to guarantee positive outputs. Use sigmoid or tanh to keep predictions within a range, after scaling the targets to 0–1 or −1–1, respectively.
 - Loss: usually the MSE. If the training set has many outliers, prefer the Huber loss: quadratic for errors below a threshold δ (typically 1), linear above it. The linear part makes it less sensitive to outliers than the MSE, and the quadratic part makes it converge faster and more precisely than the mean absolute error.
-
-## 6. Sketch training a regression MLP with Scikit-Learn's MLPRegressor, and explain its key hyperparameters.
-
-A pipeline standardizes the inputs, which matters because gradient descent converges poorly when features have very different scales:
-
-```python
-from sklearn.neural_network import MLPRegressor
-from sklearn.pipeline import make_pipeline
-from sklearn.preprocessing import StandardScaler
-
-mlp_reg = MLPRegressor(hidden_layer_sizes=[50, 50, 50],
-                       early_stopping=True, random_state=42)
-pipeline = make_pipeline(StandardScaler(), mlp_reg)
-pipeline.fit(X_train, y_train)
-y_pred = pipeline.predict(X_test)
-```
-
-- hidden_layer_sizes lists the number of neurons in each hidden layer; the input and output sizes adapt to the data when training starts. Hidden layers use ReLU, and the output layer has no activation.
-- early_stopping=True holds out 10% of the training set (validation_fraction) and stops once the validation score hasn't improved for 10 consecutive epochs (n_iter_no_change); best_validation_score_ keeps the best score.
-- It minimizes the MSE using the Adam optimizer, plus a small ℓ2 penalty whose strength is alpha (0.0001 by default).
-- score() returns the R² score, as for every Scikit-Learn regressor.
 
 ## 7. How does MLPClassifier differ from MLPRegressor, and why scale Fashion MNIST pixels with a MinMaxScaler rather than a StandardScaler?
 

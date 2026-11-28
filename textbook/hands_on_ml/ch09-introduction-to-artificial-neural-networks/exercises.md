@@ -12,15 +12,14 @@ flashcard can't show.
 Each `##` heading is a flashcard front; the text under it is the back.
 Run `python3 textbook/flashcards/build_cards.py` after editing.
 
-### Hands-on exercises (not flashcards; do these in a notebook)
+### Hands-on exercises (not flashcards; they are coding problems in coding_problems.md)
 
-Summarized here; see the book for the full text. Solutions are in the same
-notebook unless noted.
+Summarized here; the full text, hints and solutions are in coding_problems.md.
 
 - 1. Explore the TensorFlow Playground: what the layers learn, tanh vs.
   ReLU, local minima, too-small vs. big-enough networks, and vanishing
   gradients on the spiral dataset. No code: the author's solution is just to
-  go explore.
+  go explore, so it is not in coding_problems.md.
 - 10. Train a deep MLP on the CoverType dataset
   (sklearn.datasets.fetch_covtype()) and aim for over 93% test accuracy,
   tuning by hand and/or with RandomizedSearchCV.

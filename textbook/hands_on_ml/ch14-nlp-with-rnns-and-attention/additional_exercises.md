@@ -3,7 +3,9 @@
 Supplementary flashcards for *Hands-On Machine Learning with Scikit-Learn
 and PyTorch* (Aurélien Géron), written by Claude from the book's text. They
 are not the author's. The author's own end-of-chapter exercises are in
-exercises.md; the two files together make 20 cards for this chapter.
+exercises.md. The two files together made 20 cards for this chapter; four
+cards that asked for code (6, 10, 12 and 14) moved to coding_problems.md,
+so 16 remain and the numbering has gaps.
 
 Each `##` heading is a flashcard front; the text under it is the back.
 Run `python3 textbook/flashcards/build_cards.py` after editing.
@@ -62,19 +64,6 @@ The Whitespace pre-tokenizer first splits the text into words and punctuation (d
 - WordPiece: merges the pair with the highest score instead of the highest count, score(AB) ∝ freq(AB) / (freq(A) · freq(B)), which penalizes pairs of individually frequent tokens. Tokens inside a word get a ## prefix. It often yields shorter sequences than BPE. Used by BERT.
 - Unigram LM: starts from a huge vocabulary and repeatedly drops the tokens whose removal least reduces the corpus likelihood, assuming tokens occur independently. Most meaningful tokens and shortest sequences, but slower; well suited to languages that don't separate words with spaces. Used by T5 and ALBERT.
 
-## 6. How do you load and call a pretrained Hugging Face tokenizer, and what does it return?
-
-Load it by checkpoint name with transformers.AutoTokenizer.from_pretrained(), then call it like a function on a list of strings:
-
-```python
-bert_tokenizer = transformers.AutoTokenizer.from_pretrained("bert-base-uncased")
-encoding = bert_tokenizer(reviews, padding=True, truncation=True,
-                          max_length=500, return_tensors="pt")
-ids, mask = encoding["input_ids"], encoding["attention_mask"]  # [batch, longest]
-```
-
-The result is a dictionary-like BatchEncoding. padding=True pads every text to the longest one in the batch, truncation=True with max_length cuts long texts, and return_tensors="pt" returns PyTorch tensors instead of lists of lists (which needs equal lengths, hence the padding). The attention mask holds 1 for real tokens and 0 for padding. Gotchas: GPT-2's tokenizer has no padding token, so it can't pad; BERT's tokenizer adds [CLS] (ID 101) at the start and [SEP] (ID 102) at the end unless you pass add_special_tokens=False. decode() maps IDs back to text, and transformers.PreTrainedTokenizerFast(tokenizer_object=...) gives a tokenizer you trained with the Tokenizers library this same API.
-
 ## 7. Walk through the chapter's GRU sentiment classifier for IMDb reviews, from the DataLoader to the loss.
 
 1. The datasets hold raw text, so tokenization happens per batch in the DataLoader's collate_fn: it receives a list of samples, tokenizes the reviews with the pretrained BERT tokenizer (padding=True, truncation=True, max_length=200, return_tensors="pt"), and returns the BatchEncoding plus a float32 label tensor of shape [batch, 1].
@@ -112,25 +101,6 @@ out = bert(**encodings)  # encodings from the matching tokenizer
 out.last_hidden_state    # [batch, length, 768]; "last" means last layer
 ```
 
-## 10. How do you fine-tune BERT on IMDb with BertForSequenceClassification and the Trainer API?
-
-BertForSequenceClassification.from_pretrained("bert-base-uncased", num_labels=2) is BERT plus a new, untrained classification head. Hugging Face treats binary classification as 2-class classification: the model outputs two logits, so use cross-entropy and torch.softmax(), not BCE and sigmoid. If you also pass integer class labels, the output includes the loss: cross-entropy here (with num_labels=1 it would be MSE, for regression). The Trainer takes tokenized datasets, not data loaders:
-
-```python
-tok_train = imdb_train_set.map(tokenize_batch, batched=True)
-tok_valid = imdb_valid_set.map(tokenize_batch, batched=True)
-args = TrainingArguments(output_dir="my_imdb_model", num_train_epochs=2,
-                         eval_strategy="epoch", save_strategy="epoch",
-                         load_best_model_at_end=True,
-                         metric_for_best_model="accuracy")
-trainer = Trainer(model, args, train_dataset=tok_train, eval_dataset=tok_valid,
-                  compute_metrics=compute_accuracy,
-                  data_collator=DataCollatorWithPadding(bert_tokenizer))
-trainer.train()
-```
-
-map() runs the tokenizer (inside tokenize_batch) over batches of examples and adds fields such as input_ids and attention_mask; DataCollatorWithPadding pads each batch; compute_metrics receives an object with predictions and label_ids. The Trainer handles batching, shuffling, evaluation, checkpoints, logging and multi-GPU training.
-
 ## 11. What is teacher forcing in an encoder-decoder model, and how does the chapter's nmt_collate_fn set it up?
 
 During training, the decoder's input at each step is the correct previous target token, whatever it actually predicted. This significantly speeds up training and improves performance: the decoder can process the whole target sequence in a single call, and an early mistake can't derail the rest of the sequence. The first decoder input is a start-of-sequence (SoS) token, and the model learns to finish with an end-of-sequence (EoS) token, so it knows when to stop.
@@ -145,24 +115,6 @@ labels = tgt_token_ids[:, 1:]                             # drop the SoS token
 
 So the decoder reads "SoS Me gusta el fútbol" and must output "Me gusta el fútbol EoS". At inference there are no targets, so it gets its own previous output instead; scheduled sampling narrows this gap by gradually switching to the model's own outputs during training.
 
-## 12. Sketch the chapter's GRU encoder-decoder translation model, and explain how it translates a sentence at inference time.
-
-Both languages share one BPE tokenizer and one nn.Embedding (English and Spanish share many words and subwords), and the encoder and decoder are separate 2-layer nn.GRU modules:
-
-```python
-def forward(self, pair):
-    src_emb = self.embed(pair.src_token_ids)
-    tgt_emb = self.embed(pair.tgt_token_ids)
-    lengths = pair.src_mask.sum(dim=1).cpu()
-    src_packed = pack_padded_sequence(src_emb, lengths=lengths,
-                                      batch_first=True, enforce_sorted=False)
-    _, hidden_states = self.encoder(src_packed)  # final state of each layer
-    outputs, _ = self.decoder(tgt_emb, hidden_states)  # used as initial state
-    return self.output(outputs).permute(0, 2, 1)  # [batch, vocab, time]
-```
-
-The encoder's final hidden states initialize the decoder, and they're its only information about the source sentence. The decoder inputs aren't packed; instead, nn.CrossEntropyLoss(ignore_index=0) ignores the positions whose target is padding. To translate, decode greedily: feed the source plus just the SoS token, append the most likely next token to the decoder input, and repeat until the model outputs EoS or a maximum length is reached.
-
 ## 13. Compare Bahdanau and Luong attention: how does each score an encoder output, and which decoder state does each use?
 
 Both compute, at each decoder step t, a score e₍ₜ,ᵢ₎ for every encoder output ŷ₍ᵢ₎, turn the scores into weights with a softmax, α₍ₜ,ᵢ₎ = exp(e₍ₜ,ᵢ₎) / ∑ᵢ′ exp(e₍ₜ,ᵢ′₎), and return the weighted sum ∑ᵢ α₍ₜ,ᵢ₎ ŷ₍ᵢ₎. They differ in the scoring:
@@ -171,16 +123,3 @@ Both compute, at each decoder step t, a score e₍ₜ,ᵢ₎ for every encoder o
 - Luong (multiplicative) attention uses the decoder's current state h₍ₜ₎ and a dot product, e₍ₜ,ᵢ₎ = h₍ₜ₎ᵀ ŷ₍ᵢ₎ (both vectors must have the same size), or the "general" variant h₍ₜ₎ᵀ W ŷ₍ᵢ₎. The attention output is concatenated with h₍ₜ₎ to predict the next token, so attention stays outside the decoder's recurrence, which is simpler and faster.
 
 Dot products are cheap on modern hardware and performed better in Luong's experiments, so concatenative attention is now rarely used.
-
-## 14. Write the chapter's dot-product attention function in PyTorch with its tensor shapes, and explain how the translation model uses it.
-
-It works like a soft dictionary lookup: compare each query with every key, softmax the similarity scores into weights, and return the weighted sum of the values:
-
-```python
-def attention(query, key, value):  # [B, Lq, d], [B, Lk, d], [B, Lk, dv]
-    scores = query @ key.transpose(1, 2)     # [B, Lq, Lk]
-    weights = torch.softmax(scores, dim=-1)  # each row sums to 1
-    return weights @ value                   # [B, Lq, dv]
-```
-
-torch.bmm() computes the same batched matrix products for 3D tensors, a bit faster. In the translation model, the queries are the decoder's outputs (equal to its top layer's hidden states), and the keys and values are both the encoder's outputs. Because the encoder read a packed sequence, its outputs are packed too, so they first go through pad_packed_sequence(). The attention output is concatenated with the decoder outputs along the last dimension, so the output layer's input size doubles to 2 × hidden_dim. Two limitations: this version doesn't mask the padding tokens in the source, and it computes Lq × Lk weights, which grows quadratically with sentence length.

@@ -3,7 +3,8 @@
 Supplementary flashcards for *Hands-On Machine Learning with Scikit-Learn
 and PyTorch* (Aurélien Géron), written by Claude from the book's text. They
 are not the author's. The book has no exercises for this appendix, so every
-card for it is here.
+card for it is here. Cards 8, 11, 13, 14 and 16 asked for code, so they moved
+to coding_problems.md (the remaining cards keep their numbers).
 
 Each `##` heading is a flashcard front; the text under it is the back.
 Run `python3 textbook/flashcards/build_cards.py` after editing.
@@ -67,26 +68,6 @@ You can choose a fixed factor from gradient statistics measured during a short f
 
 The parameters take 50% more memory than in fp32 training, but most training memory goes to activations, which are now 16-bit, so mixed precision needs only a bit more than half the memory, and it typically runs about twice as fast (depending on the model, batch size and hardware). After training, you can drop the fp32 copy and keep a pure 16-bit model.
 
-## 8. Write a mixed-precision training loop in PyTorch with torch.autocast and GradScaler, and explain what each call does.
-
-Only the forward pass and the loss computation go inside the autocast context:
-
-```python
-from torch.amp import GradScaler
-
-scaler = GradScaler(device="cuda", init_scale=2.0**16)
-for X_batch, y_batch in train_loader:
-    X_batch, y_batch = X_batch.to("cuda"), y_batch.to("cuda")
-    with torch.autocast(device_type="cuda", dtype=torch.float16):
-        loss = criterion(model(X_batch), y_batch)
-    scaler.scale(loss).backward()  # backprop the scaled loss
-    scaler.step(optimizer)  # unscale the grads; skip the step if inf/NaN
-    scaler.update()  # adjust the scale factor
-    optimizer.zero_grad()
-```
-
-Under autocast the parameters stay fp32, but the operations that benefit most from 16 bits, such as matrix multiplications and convolutions, run in float16, while operations like reductions (e.g., torch.sum()), which gain little and could lose precision, don't. With the Hugging Face Trainer, just set fp16=True or bf16=True in TrainingArguments.
-
 ## 9. Explain asymmetric linear quantization to n-bit unsigned integers: the scale, the zero point, and dequantization.
 
 With a = minᵢ wᵢ and b = maxᵢ wᵢ, the range [a, b] maps linearly onto the integers 0 to 2ⁿ − 1:
@@ -111,24 +92,6 @@ With 8 bits that's −127 to +127 (leaving out −128 keeps the range symmetric)
 
 In practice, symmetric quantization is generally preferred for weights, which tend to be fairly symmetric around zero, and asymmetric quantization for activations, especially after ReLU, which outputs only nonnegative values.
 
-## 11. How do you quantize and dequantize a tensor in PyTorch with torch.quantize_per_tensor()?
-
-Pass the float tensor, the scale, the zero point and a quantized dtype. You get a quantized tensor that stores the integers together with the scale and zero point:
-
-```python
-w = torch.tensor([0.1, -0.1, 0.6, 0.0])
-s = (w.max() - w.min()) / 255.  # asymmetric, 8 bits
-z = -(w.min() / s).round()
-qw = torch.quantize_per_tensor(w, scale=s, zero_point=z, dtype=torch.quint8)
-qw.dequantize()  # tensor([ 0.0988, -0.0988,  0.6012,  0.0000])
-
-s_sym = w.abs().max() / 127.  # symmetric: zero point 0, signed integers
-qw_sym = torch.quantize_per_tensor(w, scale=s_sym, zero_point=0,
-                                   dtype=torch.qint8)
-```
-
-torch.quint8 holds unsigned 8-bit integers (for asymmetric quantization) and torch.qint8 signed ones (for symmetric quantization). Printing a quantized tensor shows its dequantized values along with the scheme (per_tensor_affine), scale and zero_point, while qw.int_repr() returns the raw integers (72, 0, 255 and 36 here). torch.quantize_per_channel() instead gives each channel its own scale and zero point: more precise, at the cost of storing more quantization parameters.
-
 ## 12. What's the difference between dynamic and static quantization, and when is each a good fit?
 
 Weights are fixed after training, so they can always be quantized ahead of time. The difference is how activations are handled, since their range depends on the inputs:
@@ -137,45 +100,6 @@ Weights are fixed after training, so they can always be quantized ahead of time.
 
 Both degrade accuracy somewhat, especially at 4 bits or fewer.
 
-## 13. How do you apply post-training dynamic quantization with torch.ao.quantization, and what does the quantized model do at inference?
-
-Pick the quantization engine for the CPU you'll run on ("x86" or "fbgemm" for x86 CPUs, "qnnpack" for ARM and mobile), then tell quantize_dynamic() which layer types to quantize:
-
-```python
-from torch.ao.quantization import quantize_dynamic
-
-torch.backends.quantized.engine = "x86"  # or "qnnpack" on ARM
-qmodel = quantize_dynamic(model, {nn.Linear}, dtype=torch.qint8)
-y_pred = qmodel(torch.randn(3, 10))  # float inputs and outputs
-```
-
-Each nn.Linear becomes a DynamicQuantizedLinear layer with int8 weights. At inference, it quantizes its float inputs on the fly (computing a new scale and zero point for each batch), multiplies integers using 32-bit integer accumulators, and dequantizes the result, so the next layer receives floats as usual. RNN layer types can be included in the set too.
-
-Gotcha: torch.ao.quantization's engines only target CPUs (there's none for CUDA or other accelerators), so for GPUs use a library such as bitsandbytes or the separate TorchAO library.
-
-## 14. Walk through post-training static quantization with torch.ao.quantization.
-
-The whole workflow takes a few lines:
-
-```python
-from torch.ao.quantization import get_default_qconfig, QuantStub, DeQuantStub
-
-model = nn.Sequential(QuantStub(), nn.Linear(10, 100), nn.ReLU(),
-                      nn.Linear(100, 1), DeQuantStub())
-# [...] train the model normally, in fp32
-model.qconfig = get_default_qconfig("x86")
-torch.ao.quantization.prepare(model, inplace=True)
-for X_batch, _ in calibration_loader:
-    model(X_batch)
-torch.ao.quantization.convert(model, inplace=True)
-```
-
-1. QuantStub and DeQuantStub mark where tensors enter and leave the quantized part of the model; until conversion they just pass data through.
-2. The qconfig for the chosen engine specifies the quantized dtype, the quantization scheme, and the observers that track the ranges of weights and activations.
-3. prepare() inserts the observers into the model, e.g., MinMaxObserver, or HistogramObserver, which finds the range that minimizes quantization error.
-4. Calibration: running representative batches lets the observers record typical activation ranges.
-5. convert() removes the observers and swaps in quantized modules (Quantize, QuantizedLinear, DeQuantize): the model still takes and returns floats but computes with integers internally.
-
 ## 15. How does quantization-aware training work, how do gradients get through the rounding, and how do you set it up with torch.ao.quantization?
 
 QAT trains the model, or fine-tunes a pretrained one for a few epochs at a low learning rate, with fake quantization: in the forward pass, weights and some activations are quantized and immediately dequantized, so the model experiences exactly the noise real quantization will add and learns to cope with it. This loses less accuracy than post-training quantization and makes aggressive quantization (4 bits or less) practical.
@@ -183,23 +107,6 @@ QAT trains the model, or fine-tunes a pretrained one for a few epochs at a low l
 Rounding has zero gradient almost everywhere, so backpropagation uses the straight-through estimator: the backward pass treats fake quantization as the identity function, letting gradients through unchanged. This works because the loss surface is fairly smooth locally, so the gradient at the rounded value is close to the gradient at the original one.
 
 In PyTorch: set model.qconfig = get_default_qat_qconfig(engine), call torch.ao.quantization.prepare_qat(model, inplace=True) to insert fake quantization and observers, train normally, then call convert(model.eval(), inplace=True).
-
-## 16. How do you load an LLM in 4 bits on a GPU with bitsandbytes and the Transformers library, and what happens at inference?
-
-Describe the quantization with a BitsAndBytesConfig and pass it to from_pretrained():
-
-```python
-from transformers import AutoModelForCausalLM, BitsAndBytesConfig
-
-bnb_config = BitsAndBytesConfig(load_in_4bit=True,
-                                bnb_4bit_quant_type="nf4",
-                                bnb_4bit_compute_dtype=torch.bfloat16)
-model = AutoModelForCausalLM.from_pretrained(
-    "TinyLlama/TinyLlama-1.1B-Chat-v1.0", device_map="auto",
-    quantization_config=bnb_config)
-```
-
-The weights are quantized to 4 bits as they're loaded onto the GPU, with no extra step, and you then use the model normally (e.g., call generate()). Whenever some weights are needed during inference, they're dequantized on the fly to the compute dtype (bfloat16 here), the computation runs in that precision, and the dequantized copy is dropped, so memory use stays low. Setting bnb_4bit_use_double_quant=True also quantizes the quantization constants, saving a bit more memory. bitsandbytes is designed for NVIDIA GPUs (with limited CPU and AMD support), and it also offers 8-bit versions of optimizers such as Adam.
 
 ## 17. What is NF4 quantization, and which techniques does QLoRA combine to fine-tune huge models on a single GPU?
 

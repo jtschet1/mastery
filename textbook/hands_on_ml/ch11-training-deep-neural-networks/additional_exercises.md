@@ -3,7 +3,9 @@
 Supplementary flashcards for *Hands-On Machine Learning with Scikit-Learn
 and PyTorch* (Aurélien Géron), written by Claude from the book's text. They
 are not the author's. The author's own end-of-chapter exercises are in
-exercises.md; the two files together make 20 cards for this chapter.
+exercises.md; the two files together make 18 cards for this chapter. The
+cards that asked for code (2 and 7) moved to coding_problems.md, so the
+numbering here has gaps.
 
 Each `##` heading is a flashcard front; the text under it is the back.
 Run `python3 textbook/flashcards/build_cards.py` after editing.
@@ -17,22 +19,6 @@ Each draws every weight independently from a zero-mean distribution whose varian
 - LeCun: σ² = 1 / fan_in, i.e., Glorot with fan_in in place of fan_avg. For SELU, preferably with a normal distribution.
 
 To sample from a uniform distribution instead, use the range −r to +r with r = √(3σ²).
-
-## 2. How would you apply He initialization to every nn.Linear layer of a PyTorch model, and why override the default initialization at all?
-
-nn.Linear initializes its weights with Kaiming uniform scaled down by a factor of √6 (and its biases randomly), which isn't the right scale for any common activation function. The torch.nn.init module provides in-place initializers (hence the trailing underscore) such as kaiming_uniform_, kaiming_normal_, and zeros_. To initialize a whole model, write a function that handles one module and pass it to model.apply(), which calls it on every submodule recursively:
-
-```python
-def use_he_init(module):
-    if isinstance(module, nn.Linear):
-        nn.init.kaiming_uniform_(module.weight)
-        nn.init.zeros_(module.bias)
-
-model = nn.Sequential(nn.Linear(50, 40), nn.ReLU(), nn.Linear(40, 1))
-model.apply(use_he_init)
-```
-
-For leaky ReLU with slope α, also pass a=α and the nonlinearity, e.g. nn.init.kaiming_uniform_(w, a=0.2, nonlinearity="leaky_relu"), which divides the variance by 1 + α².
 
 ## 3. Walk through what a batch-normalization layer computes during training, and what changes at inference time.
 
@@ -79,22 +65,6 @@ optimizer.zero_grad()
 - clip_grad_value_(model.parameters(), clip_value=1.0) clamps each gradient component to between −clip_value and +clip_value independently, which can change the direction: [0.9, 100.0] becomes [0.9, 1.0], whereas clipping by norm gives about [0.009, 1.0].
 
 Both work well in practice; which is better depends on the dataset. Clipping is mainly used against exploding gradients in recurrent nets, where batch norm is hard to use.
-
-## 7. Walk through reusing the layers of a pretrained PyTorch model, model_A, to build a binary classifier for a similar task.
-
-Deep-copy every layer except model_A's output layer, add a new head, and freeze the reused layers at first:
-
-```python
-import copy
-reused_layers = copy.deepcopy(model_A[:-1])  # all layers but the old head
-new_head = nn.Linear(100, 1)  # 100 features in, 1 logit out
-model_B = nn.Sequential(*reused_layers, new_head).to(device)
-for layer in model_B[:-1]:
-    for param in layer.parameters():
-        param.requires_grad = False  # gradient descent won't change them
-```
-
-Without the deep copy, model_B would share its layers with model_A, so training B would modify A too. Freezing protects the pretrained weights from the large error gradients that the randomly initialized head produces early on. Train with a loss suited to the new task (here nn.BCEWithLogitsLoss, since the head outputs one logit) for a few epochs, then unfreeze the reused layers, lower the learning rate, and keep training to fine-tune them. The more similar the tasks, the more layers you can reuse; lower layers transfer best.
 
 ## 8. Write the momentum optimization update, explain why it speeds up training, and say what Nesterov accelerated gradient changes.
 
