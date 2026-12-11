@@ -117,6 +117,20 @@ links) or LaTeX in cards; write math with Unicode (×, ², θ, ≈). A question 
 answer under it yet is skipped with a warning, which makes it fine to stub out a
 chapter's questions before writing answers.
 
+Every card ends with a citation line, so the user can find the answer in the book
+themselves rather than take the card's word for it:
+
+    Pages: 211-213, 220 (Precision and Recall; The Precision/Recall Trade-Off)
+
+The numbers are page numbers of the book's PDF in the book folder (it's an EPUB
+conversion, so there are no printed page numbers); the parentheses hold the exact
+title of the subsection each cited place is in, in page order. Cite the pages where
+the answer actually is (usually 1-4), found by reading the book text, never from
+memory. The page shows it as "Find it in the book", with the answer or on its own via
+"Where in the book?", and each page number opens the PDF at that page. The line is
+metadata, not part of the answer, so it doesn't break the rule that `exercises.md`
+answers are the author's.
+
 
 ### Coding problems
 

@@ -27,6 +27,8 @@ encoder = nn.Sequential(
 
 Dropout is only active in training mode, so after model.eval() the inputs pass through untouched. Besides feature learning and pretraining, a trained denoising autoencoder can be used directly to clean up noisy images.
 
+Pages: 1139-1141 (Denoising Autoencoders)
+
 ## 2. What is a sparse autoencoder, and how does the KL-divergence sparsity loss work?
 
 A sparse autoencoder adds a loss term that keeps most coding units inactive for any given input, so each input is represented by a few active units, which tend to become interpretable features. The coding layer is usually large (e.g., 256 units), with a sigmoid activation so codings lie in [0, 1].
@@ -35,6 +37,8 @@ A sparse autoencoder adds a loss term that keeps most coding units inactive for 
 - Often better: compute each coding unit's mean activation q over the batch (so batches can't be too small) and add D_KL(p ‖ q) = p·log(p/q) + (1 − p)·log((1 − p)/(1 − q)), summed over the units, where p is the target sparsity (e.g., 0.1). Its gradients are much stronger than those of the squared error (p − q)².
 
 The weight is a trade-off: too high a weight hurts reconstruction, while too low a weight lets the model ignore sparsity.
+
+Pages: 1142-1144, 1146 (Sparse Autoencoders)
 
 ## 3. How does a variational autoencoder's encoder produce codings, and what is the reparameterization trick?
 
@@ -53,6 +57,8 @@ def sample_codings(self, mean, logvar):
 
 Once the VAE is trained, you generate new instances by sampling z from N(0, I) and passing it to the decoder.
 
+Pages: 1147-1148, 1150-1152 (Variational Autoencoders)
+
 ## 4. Write out a VAE's latent loss in terms of μ and γ = log σ², and explain what it does and how it's combined with the reconstruction loss.
 
 ℒ = −½ ∑ᵢ [1 + γᵢ − exp(γᵢ) − μᵢ²], summed over the n coding dimensions, where μᵢ and γᵢ are the encoder's outputs for dimension i.
@@ -61,6 +67,8 @@ It's the KL divergence between the encoder's Gaussian and the standard normal di
 
 The total loss is the reconstruction loss (e.g., MSE) plus a weighted latent loss. Mind the scales: if the MSE is averaged over the pixels (784 for Fashion MNIST) while the latent loss is summed over coding dimensions, divide the latent loss by the number of pixels so the two terms are comparable.
 
+Pages: 1150-1151, 1153 (Variational Autoencoders)
+
 ## 5. How do discrete VAEs get gradients through the choice of discrete codes? Contrast Gumbel-softmax with VQ-VAE.
 
 A discrete VAE encodes each input as d integer codes, each between 0 and k − 1, so it can act as a tokenizer: a transformer can learn to generate sequences of codes (as in the first DALL·E), and the decoder turns them into images. Picking a code isn't differentiable, so:
@@ -68,12 +76,16 @@ A discrete VAE encodes each input as d integer codes, each between 0 and k − 1
 - Gumbel-softmax: the encoder outputs logits of shape [d, k]. Adding Gumbel noise to the logits and taking the argmax is equivalent to categorical sampling, and the backward pass replaces the argmax with a softmax. F.gumbel_softmax(logits, tau=temperature, hard=True) does exactly this: one-hot codes forward, softmax gradients backward. The temperature is usually annealed from 1 down to about 0.1.
 - VQ-VAE: the encoder outputs d embeddings of size e, and each is replaced by the nearest of the k vectors in a trainable codebook of shape [k, e]. The backward pass treats this lookup as the identity function (the straight-through estimator). Training tends to be more stable.
 
+Pages: 1155-1159 (Discrete Variational Autoencoders)
+
 ## 7. How do experience replay and mini-batch discrimination help prevent mode collapse in GANs?
 
 Mode collapse is when the generator's outputs gradually lose diversity. Both techniques change what the discriminator gets to see:
 
 - Experience replay: store the images the generator produces over time in a replay buffer (gradually dropping the oldest), and train the discriminator on real images plus fakes sampled from that buffer, rather than only on the current generator's output. The discriminator is then less likely to overfit the latest generator's outputs.
 - Mini-batch discrimination: measure how similar the images in a batch are to each other and give that statistic to the discriminator. A batch of fakes lacking diversity becomes easy to reject, so the generator is pushed to produce varied images.
+
+Pages: 1166, 1169 (The Difficulties of Training GANs)
 
 ## 8. Explain the DDPM forward (noising) process and its closed-form shortcut.
 
@@ -89,6 +101,8 @@ q(xₜ | x₀) = N(√ᾱₜ·x₀, (1 − ᾱₜ)·I), i.e., xₜ = √ᾱₜ·
 
 ᾱₜ is the fraction of the original image's variance that remains; a cosine schedule makes it decay smoothly from 1 to 0.
 
+Pages: 1170-1174 (Diffusion Models)
+
 ## 9. How is a DDPM trained, what exactly does the model predict, and why?
 
 Training pairs are built on the fly: take an image x₀ (pixels rescaled to [−1, 1]), pick a random step t between 1 and T, sample ε ~ N(0, I), and noise the image in one shot: xₜ = √ᾱₜ·x₀ + √(1 − ᾱₜ)·ε, where ᾱₜ is the fraction of the image's variance left at step t. The input is the pair (xₜ, t), and the target is the unscaled noise ε.
@@ -96,6 +110,8 @@ Training pairs are built on the fly: take an image x₀ (pixels rescaled to [−
 The model ε_θ(xₜ, t) outputs a tensor shaped like the image. DDPM used a U-Net (a CNN that downsamples then upsamples, with skip connections between matching levels) that also gets a sinusoidal encoding of t at every level. The loss compares predicted and actual noise: MSE, or MAE, which worked better in practice (Huber works too).
 
 Predicting the noise rather than the clean image gave more stable training and better results, and since the noise is Gaussian, the KL-based objective reduces to a squared error.
+
+Pages: 1175-1177 (Diffusion Models)
 
 ## 10. How do you generate images with a trained DDPM, and how does DDIM make it faster?
 
@@ -106,6 +122,8 @@ xₜ₋₁ = (1/√αₜ)·(xₜ − (βₜ/√(1 − ᾱₜ))·ε_θ(xₜ, t)) 
 Here ε_θ is the trained noise predictor, βₜ the noise variance of step t, αₜ = 1 − βₜ, and ᾱₜ = α₁·α₂·…·αₜ. Each step removes the scaled predicted noise, rescales, and adds a little fresh noise, so runs differ. At one model call per step, thousands in total, it's slow.
 
 DDIM reuses the same trained model but can jump from step t to any earlier step p (e.g., 50 steps at a time). It first estimates the clean image, x̂₀ = (xₜ − √(1 − ᾱₜ)·ε_θ(xₜ, t))/√ᾱₜ, then re-noises it to level p: xₚ = √ᾱₚ·x̂₀ + √(1 − ᾱₚ − σₜ²)·ε_θ(xₜ, t) + σₜ·z. A hyperparameter η from 0 to 1 scales the fresh noise σₜ: η = 0 is fully deterministic, η = 1 behaves like DDPM.
+
+Pages: 1177-1178 (Diffusion Models)
 
 ## 11. What is a latent diffusion model, and how do you generate an image with a pretrained one using Hugging Face Diffusers?
 
@@ -121,3 +139,5 @@ image = pipe(prompt="an oil painting of a lighthouse at dawn",
 ```
 
 variant="fp16" fetches the half-precision weights, and .images is a list of PIL images. SD-Turbo is distilled to work in a single denoising step, and guidance_scale=0.0 disables classifier-free guidance, which it doesn't use.
+
+Pages: 1180-1181 (Diffusion Models)

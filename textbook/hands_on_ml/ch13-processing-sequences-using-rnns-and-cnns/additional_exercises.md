@@ -24,6 +24,8 @@ At time step t, the layer combines the current inputs with its own previous outp
 
 Stacking Wₓ on top of Wŷ gives one W of shape (n_inputs + n_neurons) × n_neurons, so Ŷ₍ₜ₎ = φ([X₍ₜ₎ Ŷ₍ₜ₋₁₎]W + b), with the two matrices concatenated horizontally. The same W and b are used at every step, and because Ŷ₍ₜ₋₁₎ depends on earlier steps, Ŷ₍ₜ₎ depends on all inputs since t = 0.
 
+Pages: 798-799 (Recurrent Neurons and Layers)
+
 ## 2. How does backpropagation through time (BPTT) train a recurrent network?
 
 It unrolls the RNN through time, making it a feedforward network with one copy of the cell per time step, then runs ordinary backpropagation:
@@ -35,6 +37,8 @@ It unrolls the RNN through time, making it a feedforward network with one copy o
 
 PyTorch's autograd does all this, whether you loop over the time steps yourself or call nn.RNN. The catch: the unrolled network is as deep as the sequence is long, so long sequences train slowly and are prone to unstable gradients.
 
+Pages: 803-804, 846 (Training RNNs; Handling Long Sequences)
+
 ## 3. What is naive forecasting, and which metrics does the chapter use to compare forecasts against it?
 
 Naive forecasting copies a past value as the forecast, usually the latest one (tomorrow = today). For the Chicago ridership data, copying the value from 7 days earlier works better because the series has a strong weekly seasonality: it's highly correlated with a one-week-lagged copy of itself (autocorrelation). It needs no training and is often surprisingly hard to beat, so it sets the bar every model must clear.
@@ -42,6 +46,8 @@ Naive forecasting copies a past value as the forecast, usually the latest one (t
 - MAE (mean absolute error): the average miss, in the series' own units (riders).
 - MAPE (mean absolute percentage error): each error divided by the target value, so it's comparable across series of different scales. With naive forecasts, rail had the lower MAE but the higher MAPE, simply because bus ridership is larger.
 - MSE (mean squared error): penalizes large errors quadratically, so prefer it when big misses hurt disproportionately.
+
+Pages: 808, 811-812 (Forecasting a Time Series)
 
 ## 4. Explain the ARMA forecasting equation, and what ARIMA and SARIMA add to it.
 
@@ -53,6 +59,8 @@ The first sum is the autoregressive part (the last p values, learned weights α�
 
 - ARIMA first differences the series d times (the order of integration): one round turns a linear trend into a constant, and d rounds remove polynomial trends up to degree d. It applies ARMA to the result, then adds back what differencing subtracted.
 - SARIMA also models a seasonal pattern of period s: P, D and Q play the roles of p, d and q at lags s, 2s, 3s, and so on (seven hyperparameters in total).
+
+Pages: 817-820 (The ARMA Model Family)
 
 ## 8. How can a model trained to forecast one step ahead produce a 14-day forecast, and what's the catch?
 
@@ -70,6 +78,8 @@ with torch.no_grad():
 
 The catch is that errors accumulate: each mistake becomes an input to every later forecast, so this only works well for a few steps. The alternative is to train the model to output all 14 values in one shot (each target becomes the vector of the next 14 values), which avoids compounding errors. You can also combine the two: forecast 14 days at once, append them to the inputs, and run the model again for the following 14.
 
+Pages: 837-838, 840-841 (Forecasting Several Time Steps Ahead)
+
 ## 9. Why train a sequence-to-sequence forecaster when you only use its last time step's forecast, and how does the chapter build its targets?
 
 At every time step the model forecasts the next 14 values, so the loss gets a term from every step instead of only the last. That means many more error gradients, and they don't have to flow back through as many time steps, which stabilizes and speeds up training. Since it forecasts from inputs of every length, it may also overfit less to the training window length. It isn't cheating, even though the targets overlap the inputs: an RNN is causal, so each output only depends on past inputs. After training, keep only the last step's forecasts, Y_preds[:, -1].
@@ -82,6 +92,8 @@ target = target_period.unfold(dimension=0, size=14, step=1)  # [window_length, 1
 ```
 
 The nn.Linear head is applied to the full [batch, time, hidden] output: it acts on the last dimension, so it runs at every time step and returns [batch, time, 14].
+
+Pages: 841-845 (Forecasting Using a Sequence-to-Sequence Model)
 
 ## 10. Write the GRU cell's equations, and explain how the GRU simplifies the LSTM cell.
 
@@ -99,6 +111,8 @@ Compared with the LSTM:
 
 It often performs as well as an LSTM, with fewer parameters. PyTorch provides nn.GRU and, for hand-written loops, nn.GRUCell.
 
+Pages: 854-856 (GRU cells)
+
 ## 11. What input shape does nn.Conv1d expect, and what must you adjust when a Conv1d layer feeds a GRU, as in the chapter's DownsamplingModel?
 
 nn.Conv1d expects [batch, channels, length], with the features as channels, while a recurrent layer with batch_first=True uses [batch, length, features]. So you permute before and after the convolution:
@@ -115,6 +129,8 @@ def forward(self, X):
 
 The convolution also changes the sequence length, and the targets must line up with the outputs. With stride 1 and "same" padding the length is unchanged, but this layer uses no padding ("valid", the default) and a stride of 2, which roughly halves it. Its first output sees input steps 0 to 3, so it must forecast steps 4 to 17: the chapter drops the first 3 per-step targets and keeps every second one after that (target[3::2]). The shorter sequence helps the GRU capture longer patterns, so the window was doubled to 112 days.
 
+Pages: 857-859 (Using 1D convolutional layers to process sequences)
+
 ## 12. How does a WaveNet-style stack of dilated causal convolutions work, and how does the chapter implement the causal part?
 
 WaveNet stacks 1D convolutional layers (kernel size 2) whose dilation rate, the spacing between each neuron's inputs, doubles at every layer: 1, 2, 4, 8, and so on. The receptive field doubles too: 2 time steps after the first layer, 4 after the second, 1,024 after ten layers (dilations 1 to 512). Lower layers learn short-term patterns and higher layers long-term ones, with few parameters and no recurrence, so it can handle audio with tens of thousands of steps per second. The paper repeated that 10-layer block three times; the chapter uses dilations (1, 2, 4, 8) twice, each conv followed by ReLU, then an nn.Linear head.
@@ -128,3 +144,5 @@ class CausalConv1d(nn.Conv1d):
         X = F.pad(X, (padding, 0))  # (left, right) padding of the time axis
         return super().forward(X)
 ```
+
+Pages: 859-862 (WaveNet)

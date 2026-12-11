@@ -35,6 +35,8 @@ The original vision transformer (ViT) treats an image like a sentence, with patc
 
 It matters because it was the first vision transformer without any CNN, and it showed that a plain transformer could beat the state of the art on ImageNet classification, as long as it was trained on enough data (the authors used 300 million extra images, because transformers lack the inductive biases of CNNs). It kicked off a wave of vision transformers (DeiT, PVT, Swin, DINO, and more), and it showed that images can be tokenized and processed just like text, paving the way for multimodal transformers.
 
+Pages: 1034, 1036-1037 (The Original ViT; Implementing a ViT from scratch using PyTorch)
+
 ## 2. What tasks are regular ViTs (meaning nonhierarchical) best used for? What are their limitations?
 
 Regular ViTs, such as the original ViT and DeiT, are best used for image classification, and more generally for producing a global representation of an image from the class token's output (e.g., a ViT can serve as CLIP's image encoder). Their main limitations are:
@@ -42,17 +44,23 @@ Regular ViTs, such as the original ViT and DeiT, are best used for image classif
 - Attention is quadratic in the number of patches: doubling the image's width and height quadruples the number of patches and multiplies the computation by 16. So high-resolution images must be downsampled first, which can hurt accuracy, especially for dense prediction tasks.
 - They have fewer inductive biases than CNNs (e.g., locality and translation invariance), so they need a lot of training data (the original ViT used 300 million extra images) unless you use tricks such as distillation (as in DeiT) or self-supervised pretraining, or start from a pretrained model.
 
+Pages: 1034, 1045, 1049-1050 (The Original ViT; Pyramid Vision Transformer for Dense Prediction Tasks; The Swin Transformer: A Fast and Versatile ViT)
+
 ## 3. What is the main innovation in DeiT? Is this idea generalizable to other architectures?
 
 DeiT (data-efficient image transformer) keeps the original ViT architecture but trains it using knowledge distillation from a strong, frozen teacher: a state-of-the-art CNN. Its main innovation is the distillation token: a trainable token added to the input sequence alongside the class token, whose output goes through its own classification head. The class token's head is trained with the cross-entropy on the true labels (hard targets), while the distillation head is trained with the cross-entropy on the teacher's predictions (soft targets), and the final loss is a weighted sum of both (typically with equal weights). This allowed DeiT to reach competitive results on ImageNet without any extra training data, whereas the original ViT needed hundreds of millions of extra images.
 
 Yes, the idea is generalizable. Distillation itself works for all kinds of models and tasks (e.g., DistilBERT in NLP), and the teacher doesn't even need to share the student's architecture: in DeiT, a CNN teaches a transformer. The distillation token trick can be applied to any transformer that uses a class token, since it only requires adding one token and one head.
 
+Pages: 959, 1042-1043 (DistilBERT by Hugging Face, October 2019 (66M); Data-Efficient Image Transformer)
+
 ## 4. What are some examples of hierarchical ViTs? What kind of tasks are they good for?
 
 Examples include the Pyramid Vision Transformer (PVT), the Swin Transformer and Swin v2, as well as Twins-SVT, FocalNet, MaxViT and InternImage. Like a CNN, a hierarchical ViT processes the image into a pyramid of gradually smaller but deeper (semantically richer) feature maps: it starts with small patches (e.g., 4 × 4 pixels) to get a high spatial resolution, then works on coarser and coarser tokens with more channels at each level. For example, given a 256 × 192 image, PVT outputs 64 × 48, 32 × 24, 16 × 12 and 8 × 6 feature maps with 64, 128, 320 and 512 channels. To cope with the many small patches, these models use cheaper attention variants, such as PVT's spatial reduction attention or Swin's shifted-window attention.
 
 These multiscale feature maps make hierarchical ViTs great for dense prediction tasks such as object detection, semantic segmentation and instance segmentation: they can replace the CNN backbone of existing architectures, for example in an FCN-style segmentation model or a Mask R-CNN. They also do well at image classification, and Swin's linear scaling makes it well suited to large, high-resolution images.
+
+Pages: 1045, 1047-1050, 1061 (Pyramid Vision Transformer for Dense Prediction Tasks; The Swin Transformer: A Fast and Versatile ViT; Other Major Vision Models and Techniques)
 
 ## 5. How do PVTs and Swin Transformers reduce the computational cost of processing high-resolution images?
 
@@ -62,17 +70,23 @@ Both use small patches to preserve fine spatial resolution, which means many tok
 
 In both cases, the pyramid structure also reduces the number of tokens at each deeper level.
 
+Pages: 1047-1050, 1052 (Pyramid Vision Transformer for Dense Prediction Tasks; The Swin Transformer: A Fast and Versatile ViT)
+
 ## 6. How does DINO work? What changed in DINOv2? When would you want to use DINOv2?
 
 DINO (self-distillation with no labels) is a self-supervised technique for learning image representations. During training, the model is duplicated into a student and a teacher: only the student is trained by gradient descent, while the teacher's weights are an exponential moving average of the student's (a momentum teacher). Each image is augmented differently for each of them (color jitter, grayscale, Gaussian blur, flips, and so on): the teacher sees the full image with mild augmentations, while the student often sees just a zoomed-in part with stronger augmentations. The student is trained to match the teacher's predictions, which forces both to agree on high-level representations. To avoid mode collapse, where both output the same thing regardless of the input, DINO centers the teacher's logits by subtracting their moving average, and sharpens them using a low temperature. After training, you keep a single network: the student, or the momentum teacher, which the DINO authors found performs even better. Its class token output is an excellent image representation (e.g., for nearest-class-mean classification), and its attention maps often segment the main object, without ever seeing a label.
 
 DINOv2 was trained on a much larger, curated dataset, and tweaked to output per-patch features, not just a global representation. So you'd want to use DINOv2 as a general-purpose, pretrained vision foundation model, e.g., as a feature extractor or backbone for classification and for dense prediction tasks such as segmentation, especially when you have few labels.
 
+Pages: 1053-1056, 1058 (DINO: Self-Supervised Visual Representation Learning)
+
 ## 7. What is the objective of the JEPA architecture? How does it work?
 
 The joint-embedding predictive architecture (JEPA), proposed by Yann LeCun as part of his world-model framework, aims to learn meaningful representations that deepen an AI's understanding of the world and make its predictions more reliable. Its objective is to predict the missing parts of an input in embedding space, rather than in pixel space.
 
 During training, JEPA uses two encoders and a predictor. The teacher encoder sees the full input (e.g., a photo of a cat), while the student encoder only sees part of it (e.g., the same photo without the cat's ears). Both encoders produce embeddings, and the predictor must predict the teacher's embeddings for the missing part (the ears), given the student's embeddings for the visible part. The student encoder and the predictor are trained jointly, while the teacher encoder is just a moving average of the student encoder, much like in DINO. Since it predicts abstract embeddings rather than every pixel, JEPA is fast, parameter-efficient and learns more semantic features. After training, the teacher encoder and the predictor are dropped, and the student encoder is used to produce representations for downstream tasks. I-JEPA implements this for images, while V-JEPA and V-JEPA 2 process videos.
+
+Pages: 1060-1061 (Other Major Vision Models and Techniques)
 
 ## 8. What is a multimodal model? Can you give five examples of multimodal tasks?
 
@@ -85,12 +99,16 @@ A multimodal model is a model that can handle multiple modalities, meaning diffe
 - Visual grounding: locating the object described by a text query, such as "the dog next to the tree".
 - Embodied AI: a model that physically interacts with its environment, e.g., a robot following instructions.
 
+Pages: 1062-1063 (Multimodal Transformers)
+
 ## 9. Explain what the fusion and alignment problems are in multimodal learning. Why are transformers well suited to tackle them?
 
 - Fusion is the problem of combining different modalities so the model can use them jointly, for example by encoding them into the same representation space. It's hard because modalities are very heterogeneous (e.g., discrete text tokens versus continuous, high-resolution audio or pixels).
 - Alignment is the problem of discovering the relationships between modalities: for example, finding the timestamp of each word of a transcript in a speech recording, or finding the most relevant object in an image given a text query such as "the dog next to the tree" (visual grounding).
 
 Transformers are well suited to both. First, they can ingest pretty much any modality, as long as you can chop it into a sequence of meaningful tokens (e.g., words, image patches, audio or video clips) and embed them. Embeddings from different modalities can then be fused in various ways: summed, concatenated into a single sequence, passed through a fusion encoder, or processed by separate encoders that exchange information through cross-attention (e.g., co-attention). Second, multi-head attention is a powerful tool to detect and exploit complex patterns, both within and across modalities, which takes care of alignment: through cross-attention, tokens of one modality can attend to the relevant tokens of another.
+
+Pages: 1063-1064, 1070-1071 (Multimodal Transformers; VideoBERT: A BERT Variant for Text plus Video; ViLBERT: A Dual-Stream Transformer for Text plus Image)
 
 ## 10. Can you write a one-line summary of the main ideas in VideoBERT, ViLBERT, CLIP, DALL·E, Perceiver IO, Flamingo, and BLIP-2?
 
@@ -102,6 +120,10 @@ Transformers are well suited to both. First, they can ingest pretty much any mod
 - Flamingo: connects a frozen vision encoder and a frozen LLM through a Perceiver Resampler and tanh-gated cross-attention layers, enabling open-ended visual dialogue with excellent few-shot performance on interleaved images and text.
 - BLIP-2: bridges a frozen image encoder and a frozen LLM with a lightweight querying transformer (Q-Former), trained first with image-text matching, contrastive and captioning objectives, then to map its query outputs into the LLM's input space.
 
+Pages: 1064, 1070-1071, 1075-1076, 1083, 1091, 1094-1095, 1099-1100 (VideoBERT: A BERT Variant for Text plus Video; ViLBERT: A Dual-Stream Transformer for Text plus Image; CLIP: A Dual-Encoder Text plus Image Model Trained with Contrastive Pretraining; DALL·E: Generating Images from Text Prompts; Perceiver IO: A Flexible Output Mechanism for the Perceiver; Flamingo: Open-Ended Visual Dialogue; BLIP and BLIP-2)
+
 ## 11. If you are using a Perceiver IO model and you double the length of the inputs and the outputs, approximately how much more computation will be required?
 
 Roughly twice as much, at most. In Perceiver IO, the inputs are only accessed through cross-attention from a fixed-size array of N latent tokens, so reading M input tokens costs about M × N attention scores: that's linear in the input length. The latent transformer blocks only process the N latent tokens, so their cost doesn't depend on the input or output lengths at all. And the O output query tokens only attend to the latent tokens, again through cross-attention, which costs about O × N: linear in the output length. So doubling both the input and output lengths doubles the cost of the input and output cross-attention layers (and of the per-token projections), while the latent processing cost stays the same: overall, the computation is multiplied by about 2, or a bit less. By comparison, if a regular transformer processed the same sequences with self-attention, doubling their length would multiply the cost of its attention layers by about 4, since attention is quadratic in the sequence length.
+
+Pages: 1088-1089, 1091, 1093 (Perceiver: Bridging High-Resolution Modalities with Latent Spaces; Perceiver IO: A Flexible Output Mechanism for the Perceiver)

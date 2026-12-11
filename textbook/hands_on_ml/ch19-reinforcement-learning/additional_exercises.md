@@ -24,6 +24,8 @@ def choose_action(model, obs):
 
 Sampling balances exploration and exploitation: actions that worked become more likely, but the others still get tried now and then, so the agent can discover better ones. For continuous actions, the network instead outputs the mean and the (log) standard deviation of a Gaussian distribution to sample from.
 
+Pages: 1196-1199 (Neural Network Policies)
+
 ## 3. Explain the REINFORCE algorithm and its loss function.
 
 REINFORCE (Monte Carlo policy gradient) repeats these steps:
@@ -34,6 +36,8 @@ REINFORCE (Monte Carlo policy gradient) repeats these steps:
 4. Take a gradient step on L(θ) = −∑ₜ log π_θ(aₜ | sₜ)·rₜ.
 
 Minimizing L raises the probability of actions whose return was above average and lowers it for the others, which amounts to following the gradient of the expected return. It's simple but sample-inefficient, since single-episode returns are very noisy, and unstable, since it only trains on the states the current policy reaches, so it can forget how to handle the others.
+
+Pages: 1200-1204 (Evaluating Actions: The Credit Assignment Problem; Solving the CartPole Using Policy Gradients)
 
 ## 4. State the Bellman optimality equation and explain how Q-value iteration turns it into an algorithm.
 
@@ -49,6 +53,8 @@ Qₖ₊₁(s, a) ← ∑ₛ′ T(s, a, s′)·[R(s, a, s′) + γ·maxₐ′ Q�
 
 This dynamic-programming update converges to the optimal Q-values Q*(s, a), and the optimal policy is then simply π*(s) = argmaxₐ Q*(s, a).
 
+Pages: 1207-1209 (Markov Decision Processes)
+
 ## 5. What is the Q-learning update rule, and what are the TD target and the TD error?
 
 Q-learning adapts Q-value iteration to the realistic case where the transition probabilities and rewards are unknown. Instead of averaging over all possible next states, it learns from each transition (s, a, r, s′) the agent actually experiences, keeping a running average:
@@ -56,6 +62,8 @@ Q-learning adapts Q-value iteration to the realistic case where the transition p
 Q(s, a) ← (1 − α)·Q(s, a) + α·(r + γ·maxₐ′ Q(s′, a′))
 
 r + γ·maxₐ′ Q(s′, a′) is the TD target: the observed reward plus the value of acting optimally from s′ on, discounted by γ. Its difference from the current estimate Q(s, a) is the TD error, and each update moves Q(s, a) a fraction α of the way toward the target. TD learning does the same for state values: V(s) ← V(s) + α·(r + γ·V(s′) − V(s)). As with SGD, α must be gradually decreased for the estimates to settle instead of bouncing around. Once the Q-values are accurate, the policy is to pick argmaxₐ Q(s, a).
+
+Pages: 1210-1211 (Temporal Difference Learning; Q-Learning)
 
 ## 6. How does an ε-greedy exploration policy work, and what is an exploration function?
 
@@ -66,6 +74,8 @@ An exploration function instead makes rarely tried actions look attractive by ad
 Q(s, a) ← (1 − α)·Q(s, a) + α·(r + γ·maxₐ′ f(Q(s′, a′), N(s′, a′)))
 
 N(s′, a′) counts how often action a′ was chosen in state s′, and f(Q, N) = Q + κ/(1 + N), where the curiosity hyperparameter κ sets how strongly the agent is drawn to the unknown.
+
+Pages: 1214 (Exploration Policies)
 
 ## 8. Why is basic deep Q-learning unstable, and how does a target network fix this?
 
@@ -81,11 +91,15 @@ with torch.inference_mode():
 target_model.load_state_dict(model.state_dict())
 ```
 
+Pages: 1222 (Implementing Deep Q-Learning; DQN Improvements)
+
 ## 9. What problem does each of these DQN improvements address: double DQN, prioritized experience replay, and dueling DQN?
 
 - Double DQN: taking the max over noisy Q-estimates tends to overestimate Q-values. So the online model picks the best next action and the target model evaluates it: y = r + γ·Q_target(s′, argmaxₐ′ Q_online(s′, a′)).
 - Prioritized experience replay (PER): uniform sampling wastes time on unsurprising experiences. Each one gets priority p = |δ|, its latest TD error plus a small constant (new ones start very high so they're sampled at least once), and is sampled with probability P ∝ p^ζ (ζ = 0 means uniform). To compensate for this bias, its loss is weighted by w = (n·P)^(−β), where n is the buffer size and β is raised toward 1 during training.
 - Dueling DQN: the network estimates a state value V(s) and an advantage A(s, a) per action, and outputs Q(s, a) = V(s) + A(s, a) − maxₐ′ A(s, a′), since the best action's advantage should be 0.
+
+Pages: 1223-1224 (DQN Improvements)
 
 ## 11. What do A3C, A2C, SAC, and PPO each add to the basic actor-critic, and which would you reach for first?
 
@@ -95,3 +109,5 @@ target_model.load_state_dict(model.state_dict())
 - PPO (proximal policy optimization): built on A2C, it clips the loss to prevent excessively large policy updates, which often destabilize training; it's a simpler take on TRPO.
 
 Rule of thumb: PPO is a strong general-purpose default, SAC is the most sample-efficient for continuous actions (e.g., robotics), and DQN remains strong for discrete tasks like Atari or board games.
+
+Pages: 1227-1229 (Actor-Critic Algorithms)

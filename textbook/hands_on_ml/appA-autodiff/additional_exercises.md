@@ -18,6 +18,8 @@ Treat the other variable as a constant and apply the basic rules: the derivative
 
 The result is exact and reusable, but for complex functions like a deep network's loss, deriving it by hand is tedious and error-prone, and it would have to be redone every time the model changes. That's why deep learning frameworks compute gradients automatically.
 
+Pages: 1240-1241 (Manual Differentiation)
+
 ## 2. How does finite difference approximation compute a gradient, and what are its drawbacks and its main practical use?
 
 It replaces the limit in the definition of the derivative with a tiny ε (Newton's difference quotient): ∂f/∂x(x, y) ≈ (f(x + ε, y) − f(x, y))/ε, and likewise for each other input:
@@ -35,6 +37,8 @@ def gradients(f, params, eps=1e-5):
 
 Drawbacks: it's approximate (for f(x, y) = x²y + y + 2 at (3, 4), ∂f/∂x comes out as about 24.00004 instead of 24), because a finite ε leaves an error while a tinier ε amplifies floating-point rounding; and it needs n + 1 evaluations of f for n parameters, which is hopeless for networks with millions of parameters. But it's trivial to implement, so it's a great way to check gradients computed by other methods: if they disagree, the other method is probably buggy.
 
+Pages: 1241-1242 (Finite Difference Approximation)
+
 ## 3. Walk through forward-mode autodiff on the computation graph of g(x, y) = 5 + xy to get ∂g/∂x. What kind of result does it produce?
 
 It traverses the graph from the inputs to the output, building each node's derivative from the derivatives of its inputs:
@@ -44,6 +48,8 @@ It traverses the graph from the inputs to the output, building each node's deriv
 3. Sum node: the derivative of a sum is the sum of the derivatives, so ∂g/∂x = 0 + (x·0 + y·1).
 
 After pruning the useless operations, this simplifies to ∂g/∂x = y. The output is itself a computation graph (symbolic differentiation): you can evaluate it for any x and y, and run forward-mode autodiff on it again to get higher-order derivatives. The downside is that for complex functions the derivative graph can become huge and hard to simplify, which hurts performance.
+
+Pages: 1242-1245 (Forward-Mode Autodiff)
 
 ## 4. What are dual numbers, and how do they give you both f(3, 4) and ∂f/∂x(3, 4) in one pass for f(x, y) = x²y + y + 2?
 
@@ -56,6 +62,8 @@ For ∂f/∂x at (3, 4), evaluate f(3 + ε, 4):
 
 So f(3, 4) = 42 and ∂f/∂x(3, 4) = 24. This is forward-mode autodiff computed numerically, without building a derivative graph. ∂f/∂y needs a second pass: f(3, 4 + ε) = 42 + 10ε.
 
+Pages: 1245-1248 (Forward-Mode Autodiff)
+
 ## 6. How many passes or function evaluations do finite differences, forward-mode, and reverse-mode autodiff need for the gradient of a loss with n parameters, and why?
 
 - Finite differences: n + 1 evaluations of the function, and the result is only approximate.
@@ -63,6 +71,8 @@ So f(3, 4) = 42 and ∂f/∂x(3, 4) = 24. This is forward-mode autodiff computed
 - Reverse mode: one forward pass plus one reverse pass per output, whatever n is. A loss is a single output, so two passes give the whole gradient.
 
 The chain rule explains the asymmetry: ∂z/∂x = ∂s₁/∂x · ∂s₂/∂s₁ · … · ∂z/∂sₙ. Forward mode multiplies these factors starting from the input side, reverse mode from the output side, so reverse mode computes the output-side factors once and shares them across all inputs. With few inputs and many outputs, forward mode is cheaper; neural nets have many inputs (the parameters) and one output (the loss), hence reverse mode.
+
+Pages: 1242, 1248, 1250 (Finite Difference Approximation; Forward-Mode Autodiff; Reverse-Mode Autodiff)
 
 ## 7. Walk through reverse-mode autodiff by hand for f(x, y) = x²y + y + 2 at x = 3, y = 4.
 
@@ -79,6 +89,8 @@ Reverse pass, from the output down, applying the chain rule ∂f/∂node = ∂f/
 
 These two passes give every partial derivative, however many inputs there are. Notice that the reverse pass reused values stored during the forward pass (x, y, and a).
 
+Pages: 1248-1250 (Reverse-Mode Autodiff)
+
 ## 8. How does PyTorch's autograd map onto reverse-mode autodiff: what plays the role of the graph, the forward pass, and the reverse pass?
 
 - The graph: built on the fly as operations run. Every tensor computed from tensors with requires_grad=True gets a grad_fn attribute, an operation-specific backward node (e.g., MulBackward0) linked to the nodes of its inputs. Gradients are computed for the leaves created with requires_grad=True (typically the parameters).
@@ -87,8 +99,12 @@ These two passes give every partial derivative, however many inputs there are. N
 
 A fresh graph is recorded on every forward pass, containing only the operations that actually ran, so Python loops and conditionals just work. Autodiff also copes with functions that aren't differentiable everywhere, as long as they're differentiable at the points where you evaluate them.
 
+Pages: 543-544, 1250-1251 (Autograd; Reverse-Mode Autodiff)
+
 ## 10. Why does reverse-mode autodiff make training use much more memory than inference, and how can you trade computation for memory?
 
 The reverse pass needs values from the forward pass: for instance, the derivative of u·v with respect to u is v. So every intermediate result that a backward step depends on (such as each layer's activations) must be kept until the reverse pass has used it, whereas inference can discard each activation once the next layer has consumed it. That's also why inference should run under torch.no_grad() or torch.inference_mode(): no graph is recorded, so nothing extra is kept.
 
 With deep networks and large inputs, these stored values can exhaust GPU memory. Besides shrinking the model or the batch, you can offload them to CPU RAM, or keep only some of them (e.g., every other layer's) and recompute the missing ones from the nearest stored value during the reverse pass. This gradient (or activation) checkpointing trades extra computation for memory; PyTorch provides it in torch.utils.checkpoint.
+
+Pages: 552, 750-751, 1250 (Linear Regression Using Tensors and Autograd; GPU RAM Requirements: Inference Versus Training; Reverse-Mode Autodiff)

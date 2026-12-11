@@ -20,11 +20,15 @@ Run `python3 textbook/flashcards/build_cards.py` after editing.
 
 The window length caps the patterns it can learn at 50 characters.
 
+Pages: 871-872, 876-877 (Creating the Training Dataset; Building and Training the Char-RNN Model)
+
 ## 2. Why feed a network embeddings rather than raw token IDs or one-hot vectors, and what does nn.Embedding compute?
 
 Raw IDs mislead the model, which assumes numerically close inputs are similar, although tokens 12 and 13 may be unrelated. One-hot vectors avoid that, but they're as long as the vocabulary and mostly zeros: impractical for tens of thousands of words. An embedding represents each category as a small dense vector (say 300 dimensions instead of 50,000) that's trained with the rest of the model, so useful structure emerges, such as similar words ending up close together (representation learning).
 
 nn.Embedding(num_embeddings, embedding_dim) holds a randomly initialized matrix with one row per category and simply looks rows up: an integer tensor of shape [batch, length] becomes a float tensor of shape [batch, length, embedding_dim]. Mathematically, that's one-hot encoding followed by nn.Linear(bias=False), without the wasted multiplications by zero. If you set padding_idx, that ID maps to a zero vector that receives no gradient updates.
+
+Pages: 872-873, 875-876, 887 (Creating the Training Dataset; Embeddings; Building and Training the Char-RNN Model; Building and Training a Sentiment Analysis Model)
 
 ## 3. How does the chapter generate text with its char-RNN, and what do temperature, top-k and top-p sampling control?
 
@@ -40,6 +44,8 @@ def next_char(model, text, temperature=1):
 ```
 
 Dividing the logits by the temperature reshapes the distribution: near 0 it approaches greedy decoding (precise but repetitive), 1 keeps the model's own probabilities, and high values flatten it toward uniform, eventually producing gibberish. Use low temperatures for rigid text like equations and higher ones for creative text. Top-k sampling only samples among the k most likely tokens, and top-p (nucleus) sampling among the smallest set of top tokens whose total probability exceeds p; both cut off the unlikely tail.
+
+Pages: 877-878 (Generating Fake Shakespearean Text)
 
 ## 4. How does byte pair encoding (BPE) build a subword vocabulary, and how do you train a BPE tokenizer with the Hugging Face Tokenizers library?
 
@@ -58,11 +64,15 @@ bpe_tokenizer.train_from_iterator(train_reviews, bpe_trainer)
 
 The Whitespace pre-tokenizer first splits the text into words and punctuation (dropping the spaces), so merges happen within those chunks, which speeds up training and gives cleaner tokens. The trainer puts the special tokens first, so padding is ID 0 and unknown is ID 1. Afterward, encode() returns an Encoding with .tokens, .ids, .offsets and .attention_mask, and decode() turns IDs back into text.
 
+Pages: 880-882 (Tokenization Using the Hugging Face Tokenizers Library)
+
 ## 5. Compare byte-level BPE, WordPiece and Unigram LM tokenizers.
 
 - Byte-level BPE (BBPE): BPE over UTF-8 bytes, via the ByteLevel pre-tokenizer, which also replaces spaces with a special character (Ġ) so decoding can restore them. With all 256 bytes in its vocabulary it never needs an unknown token, even for emojis. Fast, simple and great for multilingual text, but its splits can be awkward. Used by GPT models, Llama and RoBERTa.
 - WordPiece: merges the pair with the highest score instead of the highest count, score(AB) ∝ freq(AB) / (freq(A) · freq(B)), which penalizes pairs of individually frequent tokens. Tokens inside a word get a ## prefix. It often yields shorter sequences than BPE. Used by BERT.
 - Unigram LM: starts from a huge vocabulary and repeatedly drops the tokens whose removal least reduces the corpus likelihood, assuming tokens occur independently. Most meaningful tokens and shortest sequences, but slower; well suited to languages that don't separate words with spaces. Used by T5 and ALBERT.
+
+Pages: 882-884 (Tokenization Using the Hugging Face Tokenizers Library)
 
 ## 7. Walk through the chapter's GRU sentiment classifier for IMDb reviews, from the DataLoader to the loss.
 
@@ -72,6 +82,8 @@ The Whitespace pre-tokenizer first splits the text into words and punctuation (d
 4. nn.Linear(64, 1) turns it into one logit per review (positive for a positive review), trained with nn.BCEWithLogitsLoss.
 
 One flaw: the GRU still runs through any trailing padding and may forget the review by the end. Feeding it a packed sequence (lengths from the attention mask) makes it stop at each review's real end.
+
+Pages: 886-888 (Building and Training a Sentiment Analysis Model)
 
 ## 8. What does a bidirectional recurrent layer do, and what changes in the code when you set bidirectional=True on nn.GRU?
 
@@ -87,6 +99,8 @@ top_states = hidden_states[-2:].permute(1, 0, 2).reshape(-1, 2 * hidden_dim)
 return self.output(top_states)  # self.output = nn.Linear(2 * hidden_dim, 1)
 ```
 
+Pages: 888-889 (Bidirectional RNNs)
+
 ## 9. Walk through the chapter's options for reusing pretrained parts in the IMDb classifier, from word embeddings up to BERT's contextualized outputs.
 
 1. Pretrained word embeddings: copy BERT's embedding matrix into your own layer with nn.Embedding.from_pretrained(weights, freeze=True). Freezing stops large early gradients from wrecking them; unfreeze later to fine-tune. The limit: each word gets one vector whatever its context, so "right" is encoded the same in "left and right" and "right and wrong".
@@ -100,6 +114,8 @@ bert = transformers.AutoModel.from_pretrained("bert-base-uncased")
 out = bert(**encodings)  # encodings from the matching tokenizer
 out.last_hidden_state    # [batch, length, 768]; "last" means last layer
 ```
+
+Pages: 890-892 (Reusing Pretrained Embeddings and Language Models)
 
 ## 11. What is teacher forcing in an encoder-decoder model, and how does the chapter's nmt_collate_fn set it up?
 
@@ -115,6 +131,8 @@ labels = tgt_token_ids[:, 1:]                             # drop the SoS token
 
 So the decoder reads "SoS Me gusta el fútbol" and must output "Me gusta el fútbol EoS". At inference there are no targets, so it gets its own previous output instead; scheduled sampling narrows this gap by gradually switching to the model's own outputs during training.
 
+Pages: 898-901 (An Encoder-Decoder Network for Neural Machine Translation)
+
 ## 13. Compare Bahdanau and Luong attention: how does each score an encoder output, and which decoder state does each use?
 
 Both compute, at each decoder step t, a score e₍ₜ,ᵢ₎ for every encoder output ŷ₍ᵢ₎, turn the scores into weights with a softmax, α₍ₜ,ᵢ₎ = exp(e₍ₜ,ᵢ₎) / ∑ᵢ′ exp(e₍ₜ,ᵢ′₎), and return the weighted sum ∑ᵢ α₍ₜ,ᵢ₎ ŷ₍ᵢ₎. They differ in the scoring:
@@ -123,3 +141,5 @@ Both compute, at each decoder step t, a score e₍ₜ,ᵢ₎ for every encoder o
 - Luong (multiplicative) attention uses the decoder's current state h₍ₜ₎ and a dot product, e₍ₜ,ᵢ₎ = h₍ₜ₎ᵀ ŷ₍ᵢ₎ (both vectors must have the same size), or the "general" variant h₍ₜ₎ᵀ W ŷ₍ᵢ₎. The attention output is concatenated with h₍ₜ₎ to predict the next token, so attention stays outside the decoder's recurrence, which is simpler and faster.
 
 Dot products are cheap on modern hardware and performed better in Luong's experiments, so concatenative attention is now rarely used.
+
+Pages: 907-909 (Attention Mechanisms)

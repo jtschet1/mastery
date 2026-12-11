@@ -20,6 +20,8 @@ Each draws every weight independently from a zero-mean distribution whose varian
 
 To sample from a uniform distribution instead, use the range −r to +r with r = √(3σ²).
 
+Pages: 608-610 (Glorot Initialization and He Initialization)
+
 ## 3. Walk through what a batch-normalization layer computes during training, and what changes at inference time.
 
 During training, BN standardizes each input feature using statistics of the current mini-batch B of m_B instances, then rescales and shifts it:
@@ -33,6 +35,8 @@ All of this is per feature: ε is a tiny smoothing term that avoids division by 
 
 At inference you may have a single instance, or a small or non-independent batch, so batch statistics would be unavailable or unreliable. Instead, during training BN also keeps exponential moving averages of the batch means and variances, and in evaluation mode it uses these running μ and σ² in place of μ_B and σ_B².
 
+Pages: 621-623 (Batch Normalization)
+
 ## 4. What PyTorch details matter when you add nn.BatchNorm1d or nn.BatchNorm2d layers to a model?
 
 - The constructor takes the number of features (channels, for BatchNorm2d). BatchNorm1d expects inputs of shape [batch, features]; BatchNorm2d expects [batch, channels, height, width] and computes its statistics over the batch and both spatial dimensions, so it learns one γ and one β per channel.
@@ -40,6 +44,8 @@ At inference you may have a single instance, or a small or non-independent batch
 - Call model.train() before training and model.eval() before evaluating or predicting: forgetting to switch is one of the most common bugs.
 - When BN comes right after a linear or convolutional layer (before the activation), create that layer with bias=False, since BN's β already provides an offset.
 - momentum is the weight given to the new batch statistic in the running average (default 0.1), the reverse of the usual convention; values such as 0.01 work better for small batches.
+
+Pages: 625-628 (Implementing batch norm with PyTorch; Batch norm 1D, 2D, and 3D)
 
 ## 5. How does layer normalization differ from batch normalization, and how do you tell nn.LayerNorm which dimensions to normalize over?
 
@@ -49,6 +55,8 @@ nn.LayerNorm takes the shape of the trailing dimension(s) to normalize over. For
 
 - nn.LayerNorm([100, 200]) normalizes each channel of each image separately.
 - nn.LayerNorm([3, 100, 200]) normalizes over all channels at once, which is what most vision architectures that use LN do.
+
+Pages: 629-630 (Layer Normalization)
 
 ## 6. How do you add gradient clipping to a PyTorch training loop, and how do clip_grad_norm_ and clip_grad_value_ differ?
 
@@ -66,6 +74,8 @@ optimizer.zero_grad()
 
 Both work well in practice; which is better depends on the dataset. Clipping is mainly used against exploding gradients in recurrent nets, where batch norm is hard to use.
 
+Pages: 630-631 (Gradient Clipping)
+
 ## 8. Write the momentum optimization update, explain why it speeds up training, and say what Nesterov accelerated gradient changes.
 
 Plain gradient descent updates θ ← θ − η∇J(θ), ignoring earlier gradients. Momentum uses the gradient as an acceleration rather than a speed:
@@ -76,6 +86,8 @@ Plain gradient descent updates θ ← θ − η∇J(θ), ignoring earlier gradie
 The momentum coefficient β (typically 0.9) acts as friction, from 0 (high friction) to 1 (none). With a constant gradient, the steps grow to a terminal size of η‖∇J(θ)‖ / (1 − β), so with β = 0.9 it goes 10 times faster than plain gradient descent: it escapes plateaus and rolls down long, narrow valleys much faster.
 
 Nesterov accelerated gradient (NAG) measures the gradient slightly ahead, at θ + βm, instead of at θ. The momentum generally points toward the optimum, so that gradient is a bit more accurate, and it damps oscillations: NAG is almost always faster than plain momentum. In PyTorch: torch.optim.SGD(model.parameters(), lr=0.05, momentum=0.9, nesterov=True).
+
+Pages: 642-646 (Momentum; Nesterov Accelerated Gradient)
 
 ## 9. Walk through the Adam update rule, what its bias-correction steps are for, and its usual hyperparameter values.
 
@@ -88,6 +100,8 @@ Adam (adaptive moment estimation) tracks decaying averages of past gradients (th
 5. θ ← θ + η m̂ ⊘ (√ŝ + ε)
 
 Dividing by √ŝ gives each parameter its own effective learning rate, smaller where gradients are large. Since m and s start at 0, they're biased toward 0 early on; steps 3 and 4 scale them up to compensate, an effect that fades as t grows. torch.optim.Adam's defaults are the usual values: β₁ = 0.9, β₂ = 0.999, ε = 10⁻⁸, η = 0.001, and the learning rate needs less tuning than with plain SGD.
+
+Pages: 649-651 (Adam)
 
 ## 10. Why use AdamW rather than Adam with ℓ2 regularization, and how do you keep weight decay off bias and normalization parameters?
 
@@ -106,6 +120,8 @@ optimizer = torch.optim.AdamW([
 
 The name test assumes your batch-norm modules have "bn" in their names.
 
+Pages: 652-653, 668-669 (AdamW; ℓ1 and ℓ2 Regularization)
+
 ## 11. How do you wire a learning-rate scheduler into a PyTorch training loop, and what's different about ReduceLROnPlateau?
 
 Wrap the optimizer in a scheduler from torch.optim.lr_scheduler, then call scheduler.step() once per epoch, after that epoch's optimizer steps:
@@ -123,6 +139,8 @@ ExponentialLR multiplies the learning rate by gamma at each step: with gamma=0.9
 
 ReduceLROnPlateau (performance scheduling) reacts to a metric rather than to the epoch count. To track validation accuracy, create it with mode="max" (the default, "min", suits a loss), plus e.g. patience=2 and factor=0.1; evaluate on the validation set at the end of each epoch and call scheduler.step(val_metric). It multiplies the learning rate by factor once the metric has failed to improve for more than patience epochs in a row.
 
+Pages: 657-658, 661-662 (Exponential Scheduling; Performance Scheduling)
+
 ## 12. Compare cosine annealing, cosine annealing with warm restarts, learning-rate warmup, and 1cycle scheduling: what does each do, and when is it useful?
 
 - Cosine annealing (CosineAnnealingLR): η_t = η_min + ½(η_max − η_min)(1 + cos(πt / T_max)) falls from η_max at epoch 0 to η_min at epoch T_max while staying fairly high for most of training. It generally beats exponential decay, but you must pick T_max and η_min up front.
@@ -130,8 +148,12 @@ ReduceLROnPlateau (performance scheduling) reacts to a metric rather than to the
 - Warmup (e.g., LinearLR with start_factor=0.1, end_factor=1.0, total_iters=3): ramps the rate up over the first few epochs, taming the chaotic start of sensitive models such as RNNs, or of very large batches.
 - 1cycle (OneCycleLR, stepped after every batch): the rate climbs to a peak, comes back down, then drops far lower for the final epochs, while momentum moves the opposite way (e.g., 0.95 → 0.85 → 0.95). It can speed up training considerably.
 
+Pages: 659-661, 662-663, 664-666 (Cosine Annealing; Warming Up the Learning Rate; Cosine Annealing with Warm Restarts; 1cycle Scheduling)
+
 ## 13. How does dropout work during training versus inference, and why does it reduce overfitting?
 
 At every training step, each neuron except the output neurons is dropped (outputs 0) with probability p, the dropout rate, typically 10% to 50%. Neurons can't co-adapt with their neighbors or lean on a few inputs, so each must be useful on its own, making the network more robust. Equivalently, each step trains one of 2ᴺ possible weight-sharing subnetworks (for N droppable neurons), and the final network acts like an averaging ensemble of them.
 
 Nothing is dropped after training, so each neuron would suddenly get about 1/(1 − p) times more input than during training. To compensate, the kept inputs are divided by the keep probability 1 − p during training. nn.Dropout(p=0.2) does exactly this in training mode and passes inputs through unchanged in evaluation mode, so model.train() and model.eval() matter. Since dropout is off at evaluation, compare the validation loss with a training loss measured without dropout.
+
+Pages: 670-674 (Dropout)

@@ -20,11 +20,15 @@ Here wᵢ,ⱼ connects input i to neuron j, xᵢ is the instance's ith input val
 
 This is essentially stochastic gradient descent: Scikit-Learn's Perceptron is equivalent to SGDClassifier(loss="perceptron", learning_rate="constant", eta0=1, penalty=None), so there's no regularization by default.
 
+Pages: 486-487, 490-493 (The Perceptron)
+
 ## 2. Why does an MLP need nonlinear activation functions in its hidden layers?
 
 Stacking linear layers without anything nonlinear in between just gives another linear layer: (XW₁ + b₁)W₂ + b₂ = X(W₁W₂) + (b₁W₂ + b₂), which is a single layer with weights W₁W₂ and bias b₁W₂ + b₂. So however deep it is, such a network can only learn linear functions and linear decision boundaries; it can't even solve XOR.
 
 Putting a nonlinear activation such as ReLU after each hidden layer prevents this collapse, so each layer can build on the previous one. With nonlinear activations, a large enough network can approximate any continuous function.
+
+Pages: 493, 502 (The Multilayer Perceptron and Backpropagation)
 
 ## 3. Why must an MLP's hidden-layer weights be initialized randomly rather than all to zero?
 
@@ -32,11 +36,15 @@ If all the weights and biases in a layer start out equal (for example, all zero)
 
 Random initialization breaks this symmetry, letting each neuron learn a different feature. The biases can start at zero as long as the weights are random. This only matters once there are hidden layers: a plain linear or logistic regression model trains fine from all-zero weights.
 
+Pages: 500, 550 (The Multilayer Perceptron and Backpropagation; Linear Regression Using Tensors and Autograd)
+
 ## 4. Why does tanh often train faster than the sigmoid, and why did ReLU become the default hidden-layer activation despite its flaws?
 
 The sigmoid σ(z) = 1 / (1 + exp(−z)) outputs values between 0 and 1. tanh(z) = 2σ(2z) − 1 has the same S-shape but ranges from −1 to 1, so each layer's outputs tend to be roughly centered around 0 at the start of training, which often speeds up convergence.
 
 ReLU(z) = max(0, z) has flaws: it isn't differentiable at z = 0 (the abrupt change of slope can make gradient descent bounce around), and its gradient is 0 for negative inputs. But it's very fast to compute and works very well in practice, and since its output has no maximum value, it avoids some of the gradient problems of S-shaped functions, which flatten out when their inputs get large in magnitude. It's the default for most architectures, Transformers being a notable exception.
+
+Pages: 501-502 (The Multilayer Perceptron and Backpropagation)
 
 ## 5. How do you choose the output layer and the loss function for a regression MLP?
 
@@ -44,11 +52,15 @@ ReLU(z) = max(0, z) has flaws: it isn't differentiable at z = 0 (the abrupt chan
 - Output activation: usually none, so the model can output any value. Use ReLU or softplus(z) = log(1 + exp(z)), a smooth variant of ReLU, to guarantee positive outputs. Use sigmoid or tanh to keep predictions within a range, after scaling the targets to 0–1 or −1–1, respectively.
 - Loss: usually the MSE. If the training set has many outliers, prefer the Huber loss: quadratic for errors below a threshold δ (typically 1), linear above it. The linear part makes it less sensitive to outliers than the MSE, and the quadratic part makes it converge faster and more precisely than the mean absolute error.
 
+Pages: 504, 509-510 (Regression MLPs)
+
 ## 7. How does MLPClassifier differ from MLPRegressor, and why scale Fashion MNIST pixels with a MinMaxScaler rather than a StandardScaler?
 
 MLPClassifier has the same API and hyperparameters, but for multiclass tasks its output layer uses softmax, it minimizes the cross-entropy rather than the MSE, score() returns the accuracy rather than R², and predict_proba() returns the estimated class probabilities.
 
 The MinMaxScaler maps the pixel intensities from 0–255 to 0–1, a range that suits MLPClassifier's defaults, such as its learning rate and weight initialization scale. A StandardScaler would rescale every pixel to unit variance, including pixels that barely vary across images (like those near the edges, which are almost always white). That would inflate them and give them more importance than they deserve. MinMaxScaler often works better for images, but it's worth checking on your data.
+
+Pages: 513, 516-518 (Classification MLPs)
 
 ## 8. Why should you be wary of a neural net's estimated class probabilities, and how can label smoothing help?
 
@@ -56,17 +68,23 @@ Neural nets tend to be overconfident, especially if they're trained a bit too lo
 
 Label smoothing replaces the one-hot targets with softer ones: the target class gets slightly less than 1 (e.g., 0.9), and the remainder is spread evenly across the other classes (0.1/9 each, with 10 classes). The model is no longer rewarded for pushing its probabilities all the way to 0 or 1, which reduces overconfidence.
 
+Pages: 518-519 (Classification MLPs)
+
 ## 9. Why are deep networks usually more parameter-efficient than shallow ones, and how does that make transfer learning possible?
 
 In theory one hidden layer can model very complex functions if it has enough neurons, but deep networks can model them with exponentially fewer neurons because each layer reuses and combines the features of the layer below. In a face classifier, the lowest layers might detect lines and arcs, the next ones shapes such as squares and circles, the next ones eyes and noses, and the top layer uses these to classify faces. This hierarchy helps deep nets converge faster and generalize better.
 
 Since the lower layers learn generic low-level features, a network for a related task (say, recognizing hairstyles) can start with its lower layers initialized to a trained face network's weights, and only has to learn the higher-level structure. That's transfer learning: training is much faster and needs far less data.
 
+Pages: 520-521 (Number of Hidden Layers)
+
 ## 10. How should you size an MLP's hidden layers? Explain the "stretch pants" approach and why bottleneck layers are risky.
 
 The input and output sizes are dictated by the task. For hidden layers, the old pyramid shape (fewer neurons in each successive layer) has largely been abandoned: giving all hidden layers the same size usually works as well or better, and leaves just one hyperparameter to tune (a slightly larger first layer sometimes helps).
 
 Stretch pants approach: rather than hunting for the exact right size, build a model with somewhat more layers and neurons than you need, and rely on early stopping and other regularization to keep it from overfitting. This avoids bottlenecks: a layer that's too narrow can't preserve all the useful information from the inputs, and the layers above can never recover what it lost. For example, make the first hidden layer larger than the number of PCA dimensions needed to keep 95% of the variance. Adding layers generally pays off more than adding neurons per layer.
+
+Pages: 521-522 (Number of Neurons per Hidden Layer)
 
 ## 11. Walk through finding a good learning rate by exponentially increasing it during a short training run.
 
@@ -78,6 +96,8 @@ Stretch pants approach: rather than hunting for the exact right size, build a mo
 
 As a rule of thumb, the optimal learning rate is about half the maximum learning rate, above which training diverges.
 
+Pages: 523 (Learning Rate)
+
 ## 12. What are the trade-offs between large and small batch sizes, and what's a sensible strategy for choosing one?
 
 Large batches let hardware accelerators like GPUs process many instances in parallel, so training sees more instances per second; hence the common advice to use the largest batch size that fits in GPU memory. But large batches can make training unstable, especially early on and with smaller models, and the resulting model may generalize worse.
@@ -85,3 +105,5 @@ Large batches let hardware accelerators like GPUs process many instances in para
 The research is mixed: some found that small batches (2 to 32) produced better models in less time, while others trained with very large batches (up to 8,192) without a generalization gap, using tricks such as learning rate warmup (starting with a small learning rate and ramping it up).
 
 A sensible strategy: try a large batch size with warmup, and switch to a smaller one if training is unstable or the final performance is disappointing. The best learning rate depends on the batch size, so re-tune it whenever you change the batch size.
+
+Pages: 524-525 (Batch Size; Other Hyperparameters)

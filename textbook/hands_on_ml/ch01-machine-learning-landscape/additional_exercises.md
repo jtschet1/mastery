@@ -15,3 +15,5 @@ Self-supervised learning generates labels from unlabeled data itself, so any sup
 The pretrained model is rarely the end goal. To fill in blanks well it must learn what the data looks like (restoring a cat's masked face means knowing cats from dogs), so you adapt it to the task you care about, say classifying pet species, and fine-tune it on a labeled dataset, which can be much smaller. Reusing knowledge from one task on another is called transfer learning.
 
 It's best treated as its own category: the data is unlabeled, yet training uses generated labels and targets supervised-style tasks such as classification, not clustering.
+
+Pages: 50-52 (Self-supervised learning)

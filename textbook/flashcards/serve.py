@@ -25,6 +25,7 @@ import argparse
 import json
 import os
 import secrets
+import shutil
 import signal
 import subprocess
 import sys
@@ -34,6 +35,7 @@ import time
 import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from urllib.parse import unquote
 
 HERE = Path(__file__).resolve().parent
 REPO_ROOT = HERE.parents[1]
@@ -138,6 +140,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.send(200, page, "text/html; charset=utf-8")
         if path == "/cards.js":
             return self.send(200, (HERE / "cards.js").read_bytes(), "text/javascript; charset=utf-8")
+        if path.lower().endswith(".pdf"):
+            return self.send_pdf(path)
         self.send(404, "not found")
 
     def do_POST(self):
@@ -155,6 +159,22 @@ class Handler(BaseHTTPRequestHandler):
         if self.path == "/run":
             return self.run(body)
         self.send(404, "not found")
+
+    def send_pdf(self, path):
+        """A book's PDF under textbook/, so the cards' page links open it."""
+        pdf = (TEXTBOOK_DIR / unquote(path).lstrip("/")).resolve()
+        if TEXTBOOK_DIR not in pdf.parents or pdf.suffix.lower() != ".pdf" or not pdf.is_file():
+            return self.send(404, "not found")
+        self.send_response(200)
+        self.send_header("Content-Type", "application/pdf")
+        self.send_header("Content-Length", str(pdf.stat().st_size))
+        self.send_header("Cache-Control", "max-age=3600")
+        self.end_headers()
+        try:
+            with pdf.open("rb") as source:
+                shutil.copyfileobj(source, self.wfile)
+        except (BrokenPipeError, ConnectionResetError):
+            pass
 
     def run(self, body):
         folder = (REPO_ROOT / str(body.get("folder", ""))).resolve()

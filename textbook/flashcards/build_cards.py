@@ -20,6 +20,12 @@ book-level list of every exercise, is skipped. Both files use the same format:
     ## 1. How would you define machine learning?   <- card front
     Machine Learning is about building systems...  <- card back (until next ##)
 
+An answer can end with a line saying where the book covers it, which the page
+shows as "find it in the book" (page numbers link into the book's PDF when one
+sits in the book folder). Pages are the PDF's page numbers:
+
+    Pages: 211-213, 220 (Precision and Recall; The Precision/Recall Trade-Off)
+
 The leading "1." is optional; cards are numbered by position when it's absent.
 Every "##" heading becomes a card, so keep stray sections out of these files (or
 demote them to "###", which is treated as part of the answer body). Text before
@@ -81,6 +87,9 @@ LIST_ITEM = re.compile(r"^\s*(?:[-*•]|\d{1,2}[.)])\s+")
 CARD_HEADING = re.compile(r"^##\s+(?:(\d{1,3})\.\s*)?(.+?)\s*$", re.MULTILINE)
 FENCE = re.compile(r"^[ \t]*```.*?^[ \t]*```[ \t]*$", re.MULTILINE | re.DOTALL)
 
+# "Pages: 211-213, 220 (Section; Other Section)" as an answer's last line.
+PAGES = re.compile(r"^Pages?:[ \t]*(\d[\d\s,\-–]*?)[ \t]*(?:\((.+)\))?[ \t]*$", re.MULTILINE)
+
 PROBLEMS_FILE = "coding_problems.md"
 SECTION = re.compile(r"^###\s+(Starter|Hints|Solution)\s*$", re.MULTILINE | re.IGNORECASE)
 FIELD = re.compile(r"^(Source|Solution):\s*(.+?)\s*$", re.IGNORECASE)
@@ -130,24 +139,40 @@ def parse_cards(path, kind, prefix):
     headings = [h for h in CARD_HEADING.finditer(text)
                 if not any(start <= h.start() < end for start, end in code)]
 
-    cards, empty = [], []
+    cards, empty, uncited = [], [], []
     for i, heading in enumerate(headings):
         end = headings[i + 1].start() if i + 1 < len(headings) else len(text)
         number = int(heading.group(1)) if heading.group(1) else i + 1
-        answer = normalize(text[heading.end():end])
+        body = text[heading.end():end]
+        # The last "Pages:" line (outside code) is the citation, not answer text.
+        cited = outside_code(body, PAGES)
+        pages = sections = ""
+        if cited:
+            pages = re.sub(r"\s*[-–]\s*", "-", re.sub(r"\s*,\s*", ", ", cited[-1].group(1).strip()))
+            sections = " ".join((cited[-1].group(2) or "").split())
+            body = body[:cited[-1].start()] + body[cited[-1].end():]
+        answer = normalize(body)
         if not answer:
             empty.append(number)
             continue
-        cards.append({
+        card = {
             "key": f"{prefix}{number}",
             "n": number,
             "kind": kind,
             "q": normalize(heading.group(2)),
             "a": answer,
-        })
+        }
+        if pages:
+            card["pages"], card["sections"] = pages, sections
+        else:
+            uncited.append(number)
+        cards.append(card)
 
     if empty:
         print(f"  {path.name}: {len(empty)} question(s) with no answer yet, skipped: {empty}")
+
+    if uncited and len(uncited) < len(cards):
+        print(f"  {path.name}: no 'Pages:' line on card(s) {uncited}")
 
     keys = [c["key"] for c in cards]
     duplicates = sorted({k for k in keys if keys.count(k) > 1})
@@ -269,9 +294,18 @@ def build_deck(folder):
         "title": title or folder.name,
         "sources": sources,
         "folder": relative,
+        "pdf": book_pdf(folder.parent),
         "cards": cards,
         "problems": problems,
     }
+
+
+def book_pdf(book_folder):
+    """The book's PDF, as a path the page can link to, or None if there isn't one."""
+    pdfs = sorted(book_folder.glob("*.pdf"))
+    if not pdfs:
+        return None
+    return "../" + pdfs[0].relative_to(TEXTBOOK_DIR).as_posix()
 
 
 def chapter_order(folder):

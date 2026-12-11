@@ -14,17 +14,25 @@ Run `python3 textbook/flashcards/build_cards.py` after editing.
 
 Projection relies on the instances lying in or near a lower-dimensional linear subspace, e.g., a 3D dataset that sits close to a plane. That's common in practice, because many features are nearly constant and others are strongly correlated. Projecting every instance perpendicularly onto the subspace gives its new, lower-dimensional coordinates. Manifold learning instead models the curved shape the data lies on: a d-dimensional manifold is a part of an n-dimensional space (d < n) that locally resembles a d-dimensional hyperplane but can bend and twist globally. Projection breaks down when the subspace twists, as in the Swiss roll: flattening it onto a plane squashes different layers on top of one another, whereas manifold learning algorithms such as LLE, Isomap, t-SNE or UMAP aim to unroll it.
 
+Pages: 366, 368-371 (Projection; Manifold Learning)
+
 ## 2. What is the manifold hypothesis, and what extra assumption often comes with it that doesn't always hold?
 
 The manifold hypothesis says that most real-world high-dimensional datasets lie close to a much lower-dimensional manifold. MNIST illustrates it: handwritten digits are made of connected strokes, have white borders and are roughly centered, so they occupy a tiny, constrained corner of the space of all possible images. The companion assumption is that the task (classification or regression) will be simpler in the manifold's low-dimensional coordinates. Sometimes it is: a class boundary that's convoluted on the rolled-up Swiss roll can become a straight line once it's unrolled. But sometimes it's the reverse: a boundary like the plane x₁ = 5 is simple in the original 3D space yet turns into several disconnected segments on the unrolled manifold. So reducing dimensionality usually speeds up training, but it doesn't guarantee a better or simpler solution.
+
+Pages: 371-372 (Manifold Learning)
 
 ## 3. How does PCA choose the axes it projects onto, and why is preserving variance a sensible criterion?
 
 PCA first finds the axis along which the training set has the most variance: the first principal component (PC). The second PC is the axis orthogonal to the first that accounts for the most remaining variance, the third is orthogonal to both, and so on, with as many PCs as the dataset has dimensions. Projecting onto the first d PCs therefore keeps as much variance as any d-dimensional hyperplane can, which should lose the least information. Equivalently, the maximum-variance axis is the one that minimizes the mean squared distance between the original points and their projections onto it, so PCA finds the hyperplane that lies closest to the data.
 
+Pages: 374-376 (Preserving the Variance; Principal Components)
+
 ## 5. Why must you retrain a downstream model whenever you refit a PCA transformer, even on nearly the same data?
 
 The direction of each principal component's unit vector isn't guaranteed: perturb the training set slightly and a component can come back pointing the opposite way, and two components with nearly equal variance can even rotate or swap. The new projection may then produce features with flipped signs, mixed together or in a different order, and a model trained on the old PCA output would misread them. So treat PCA and the model that consumes its output as one unit and always retrain them together, for example as steps of a single pipeline.
+
+Pages: 376 (Principal Components)
 
 ## 6. What are the main ways to choose the number of dimensions d when using PCA in Scikit-Learn?
 
@@ -36,6 +44,8 @@ The direction of each principal component's unit vector isn't guaranteed: pertur
 
 The explained_variance_ratio_ attribute gives the proportion of the dataset's variance that lies along each principal component.
 
+Pages: 379-382 (Explained Variance Ratio; Choosing the Right Number of Dimensions)
+
 ## 7. What is randomized PCA, when is it much faster, and how does Scikit-Learn's PCA pick its solver by default?
 
 PCA(svd_solver="randomized") uses a stochastic algorithm that quickly approximates just the first d principal components. It costs O(m × d²) + O(d³) instead of O(m × n²) + O(n³) for a full SVD, so it's dramatically faster when d is much smaller than n. The default, svd_solver="auto", decides as follows:
@@ -44,6 +54,8 @@ PCA(svd_solver="randomized") uses a stochastic algorithm that quickly approximat
 - otherwise it computes a full SVD.
 
 Set svd_solver="full" to force a full SVD, trading compute time for a slightly more precise result.
+
+Pages: 384 (Randomized PCA)
 
 ## 9. Why does random projection work, and how does the Johnson–Lindenstrauss result pick the target number of dimensions?
 
@@ -59,9 +71,13 @@ X_reduced = X @ P.T
 
 "Training" only needs the data's shape, not the data, so it's almost instantaneous, and transforming is a single matrix multiplication. The price is that it loses a bit more signal than PCA.
 
+Pages: 386-388 (Random Projection)
+
 ## 10. Compare Scikit-Learn's GaussianRandomProjection and SparseRandomProjection.
 
 Both work the same way: fit() uses johnson_lindenstrauss_min_dim() to pick the target dimensionality (tune it with eps, default 0.1, or force it with n_components), generates a random matrix stored in components_, and transform() multiplies by it, e.g., GaussianRandomProjection(eps=0.1, random_state=42).fit_transform(X). The difference is the matrix: SparseRandomProjection's is mostly zeros. Its density r, the fraction of nonzero entries, defaults to 1/√n, and each nonzero entry is +v or −v with equal probability, where v = 1/√(d·r). So it uses far less memory, is faster both to generate the matrix and to transform, keeps sparse inputs sparse (unless dense_output=True), and preserves distances nearly as well. It's usually the better choice, especially for large or sparse datasets. Neither offers a cheap inverse: you'd multiply the reduced data by the transpose of components_'s pseudoinverse, which is slow to compute for large matrices.
+
+Pages: 388-389 (Random Projection)
 
 ## 11. Walk through how locally linear embedding (LLE) reduces dimensionality.
 
@@ -71,6 +87,8 @@ Both work the same way: fit() uses johnson_lindenstrauss_min_dim() to pick the t
 
 Because it only preserves local relationships, LLE is good at unrolling twisted manifolds when there isn't too much noise, but it doesn't preserve distances at larger scales. The last step costs O(d·m²), so it scales poorly to large datasets. In Scikit-Learn: LocallyLinearEmbedding(n_components=2, n_neighbors=10).fit_transform(X).
 
+Pages: 390, 392-393 (LLE)
+
 ## 12. Briefly contrast MDS, Isomap, t-SNE and LDA as dimensionality reduction techniques.
 
 - MDS (sklearn.manifold.MDS): tries to preserve the distances between instances; unlike random projection, it also works well on low-dimensional data.
@@ -79,3 +97,5 @@ Because it only preserves local relationships, LLE is good at unrolling twisted 
 - LDA (sklearn.discriminant_analysis.LinearDiscriminantAnalysis): a linear classifier that learns the most discriminative axes between the classes; projecting onto them keeps the classes as far apart as possible, a good step before another classifier.
 
 UMAP (in the umap-learn package) is a popular alternative to t-SNE that preserves more of the global structure and scales better.
+
+Pages: 393-394 (Other Dimensionality Reduction Techniques)

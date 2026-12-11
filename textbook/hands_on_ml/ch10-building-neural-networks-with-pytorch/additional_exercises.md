@@ -16,6 +16,8 @@ Run `python3 textbook/flashcards/build_cards.py` after editing.
 - torch.tensor() and torch.FloatTensor() copy the data. torch.from_numpy(array) creates a CPU tensor that shares the array's memory: no copy, but modifying one modifies the other.
 - Going the other way, tensor.numpy() only works on a CPU tensor that doesn't require gradients, so the general form is tensor.detach().cpu().numpy().
 
+Pages: 536-537 (PyTorch Tensors)
+
 ## 8. What's the recommended way to save and load a PyTorch model, and why is it better than torch.save(model)?
 
 torch.save(model, path) pickles the whole model object. That's convenient, but loading a pickle can run arbitrary code, so only load trusted files (torch.load() needs weights_only=False for this). Pickles are also brittle across Python versions and folder layouts, and your custom classes must be importable at load time.
@@ -35,3 +37,5 @@ new_model.eval()
 ```
 
 To resume training later, also save the optimizer's state_dict() and information like the current epoch.
+
+Pages: 594-597 (Saving and Loading PyTorch Models)

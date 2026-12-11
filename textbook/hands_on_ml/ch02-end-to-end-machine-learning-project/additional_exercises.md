@@ -23,12 +23,16 @@ Eight steps, looping back as you learn more:
 7. Present the solution: what worked, assumptions, limitations, and reproducible code.
 8. Launch, monitor, and maintain: deploy, watch live performance and input quality, retrain regularly, and keep backups for rollback.
 
+Pages: 100 (End-to-End Machine Learning Project)
+
 ## 2. Before writing any code for a new ML project, what should you pin down about the problem, and why?
 
 - The business objective: how the model's output will be used and what the company gains. It drives the framing, the algorithm and performance measure, and how much tuning is worth it.
 - The current solution, if any: it gives a baseline to beat and hints for solving the problem (the housing experts' manual estimates were often off by more than 30%).
 - The kind of task: supervised or not, classification or regression, batch or online. Housing is supervised, multiple (several input features), univariate (one output per district) regression, and plain batch learning is enough: no continuous data flow, no need to adapt rapidly, and the data fits in memory.
 - Your assumptions, checked with whoever consumes the output: if the downstream system only used price categories (cheap, medium, expensive), you'd need a classifier, not a regressor. Better to learn that now than after months of work.
+
+Pages: 102-105, 108 (Frame the Problem; Check the Assumptions)
 
 ## 3. Compare RMSE and MAE as regression performance measures: what does each compute, and when would you prefer MAE?
 
@@ -37,6 +41,8 @@ MAE is the mean absolute error: average |prediction − target| over all instanc
 The difference is how they treat big errors. RMSE squares each error first, so one large error counts far more than several small ones. Example: errors of 1, 1, 1, 1, 10 give MAE = 2.8 but RMSE ≈ 4.56; the single outlier dominates RMSE. (Technically RMSE is the Euclidean ℓ₂ norm of the error vector and MAE is the Manhattan ℓ₁ norm.)
 
 RMSE is the usual default and works very well when outliers are rare, as in a bell-shaped distribution. Prefer MAE when the data has many outliers, so a few extreme errors don't dominate the score.
+
+Pages: 105, 107-108 (Select a Performance Measure)
 
 ## 4. Why should you set aside the test set before exploring the data, and how can you keep the split stable across runs and dataset updates?
 
@@ -53,6 +59,8 @@ def is_id_in_test_set(identifier, test_ratio):
 
 With no ID column, use the row index (if new rows are only appended, never deleted) or build an ID from stable features.
 
+Pages: 126-127 (Create a Test Set)
+
 ## 6. What does corr() tell you when exploring a dataset, and what are the blind spots of the standard correlation coefficient?
 
 housing.corr(numeric_only=True) computes Pearson's r between every pair of numerical attributes. Sort the target's column to see which features track it most. Near 1 means a strong positive linear correlation, near −1 a strong negative one, and near 0 no linear correlation.
@@ -63,6 +71,8 @@ Blind spots:
 
 So also plot the most promising pairs, with Pandas' scatter_matrix() or a single scatterplot. Plots reveal quirks that r hides, such as a price cap showing up as a horizontal line.
 
+Pages: 137, 139-141 (Look for Correlations)
+
 ## 7. What are your options for handling missing values, and why use Scikit-Learn's SimpleImputer rather than Pandas' fillna()?
 
 Three options: drop the affected instances (dropna()), drop the whole attribute (drop()), or impute, i.e., replace missing values with something like the median (fillna()). Imputation is the least destructive.
@@ -70,6 +80,8 @@ Three options: drop the affected instances (dropna()), drop the whole attribute 
 SimpleImputer(strategy="median") beats fillna() because it learns each column's median in fit() (stored in statistics_), and transform() then applies those same values to the validation set, the test set, and new data in production. It also fits into a pipeline. Apply it to every numerical column, not just those with gaps today, since live data could be missing anything.
 
 The median needs numbers, so select them first with housing.select_dtypes(include=[np.number]). Other strategies are "mean", "most_frequent" and "constant". KNNImputer and IterativeImputer are more powerful options for numerical features.
+
+Pages: 145-147 (Clean the Data)
 
 ## 8. Describe Scikit-Learn's core object types and the conventions that make estimators easy to inspect.
 
@@ -81,6 +93,8 @@ Conventions for inspecting them: hyperparameters are public attributes (imputer.
 
 Gotcha: transformers output NumPy arrays even when fed DataFrames, unless you call sklearn.set_config(transform_output="pandas").
 
+Pages: 148-149 (Clean the Data)
+
 ## 9. How should you encode a categorical attribute like ocean_proximity, and why is OneHotEncoder safer than pd.get_dummies() in production?
 
 For unordered categories, use one-hot encoding: one binary feature per category, exactly one of which is 1. OrdinalEncoder (category to integer) only makes sense for ordered categories such as bad, average, good, excellent, because models assume nearby numbers are similar.
@@ -88,6 +102,8 @@ For unordered categories, use one-hot encoding: one binary feature per category,
 OneHotEncoder is safer in production because it learns the categories in fit() (categories_) and always outputs one column per learned category, in the same order, so production data gets exactly the features the model was trained on. pd.get_dummies() only creates columns for the categories present in the data it's given: a batch with fewer categories yields fewer columns, and an unknown category yields a new one. OneHotEncoder raises an error on an unknown category by default, or encodes it as all zeros with handle_unknown="ignore".
 
 Its output is a sparse matrix by default (sparse_output=False gives a dense array).
+
+Pages: 151-153 (Handling Text and Categorical Attributes)
 
 ## 10. Compare min-max scaling and standardization, and explain the rule for fitting scalers.
 
@@ -97,6 +113,8 @@ Most models perform badly when numerical features have very different scales (to
 - Standardization (StandardScaler): x′ = (x − μ) / σ, giving zero mean and unit standard deviation. Values aren't bounded, but outliers hurt much less: a single erroneous income of 100 would squash every other min-max-scaled income into 0–0.15.
 
 The rule: fit the scaler on the training set only, then use its transform() on the validation set, the test set, and new data.
+
+Pages: 154-155 (Feature Scaling and Transformation)
 
 ## 11. How can you transform heavy-tailed or multimodal features so models can make better use of them?
 
@@ -108,6 +126,8 @@ Scaling a heavy-tailed feature would squash most values into a small range, so s
 For a multimodal feature (several peaks, like housing_median_age):
 - Bucketize it and one-hot encode the bucket IDs, so the model can learn different rules for different ranges.
 - Or add a similarity feature per main mode using a Gaussian radial basis function (RBF): exp(−γ(x − 35)²) equals 1 at x = 35 and decays as x moves away, faster for larger γ. In Scikit-Learn: rbf_kernel(housing[["housing_median_age"]], [[35]], gamma=0.1).
+
+Pages: 155-157 (Feature Scaling and Transformation)
 
 ## 12. What are the two ways to write a custom transformer in Scikit-Learn, and what rules must a custom transformer class follow?
 
@@ -133,6 +153,8 @@ class ClusterSimilarity(BaseEstimator, TransformerMixin):
         return rbf_kernel(X, self.kmeans_.cluster_centers_, gamma=self.gamma)
 ```
 
+Pages: 159-163 (Custom Transformers)
+
 ## 13. How does a Scikit-Learn Pipeline work: what can its steps be, and what happens when you call fit() and predict()?
 
 Pipeline takes a list of (name, estimator) pairs. Every step but the last must be a transformer; the last can be any estimator. Names must be unique and must not contain double underscores. make_pipeline(SimpleImputer(strategy="median"), StandardScaler()) skips the names and uses lowercased class names, like "simpleimputer".
@@ -140,6 +162,8 @@ Pipeline takes a list of (name, estimator) pairs. Every step but the last must b
 fit() calls fit_transform() on each transformer in turn, feeding each output to the next step, then calls fit() on the final estimator. predict() pushes new data through the already-fitted transformers (transform() only), then calls the model's predict(). If the last step is a transformer, the pipeline is itself a transformer.
 
 You can get at steps by index (pipe[1]), slice (pipe[:-1]), or name (pipe["simpleimputer"]). Bundling preprocessing with the model means they're cross-validated, tuned, and saved together.
+
+Pages: 166-167 (Transformation Pipelines)
 
 ## 14. What does ColumnTransformer do, and how do you tell it which columns each transformer should handle?
 
@@ -156,6 +180,8 @@ Columns can be names, indices, or a selector such as make_column_selector(dtype_
 
 make_column_transformer() names the transformers for you. get_feature_names_out() prefixes each output column with its transformer's name, as in "cat__ocean_proximity_INLAND".
 
+Pages: 167-169, 171 (Transformation Pipelines)
+
 ## 15. A decision tree scores an RMSE of 0 on its training set. What does that tell you, and how do you evaluate it properly with k-fold cross-validation?
 
 A perfect training score almost certainly means the model badly overfits. Don't touch the test set to check; use k-fold cross-validation on the training set instead. It splits the training set into k folds and trains k times, each time evaluating on a different fold after training on the other k − 1:
@@ -167,6 +193,8 @@ tree_rmses = -cross_val_score(tree_reg, housing, housing_labels,
 
 Scikit-Learn's cross-validation expects a utility function (greater is better), so the scorer returns negative RMSEs and you flip the sign. You get k scores, hence a mean and a standard deviation that tells you how precise the estimate is, which a single validation set can't. Here the tree's mean validation RMSE was about 66,600: zero training error but high validation error confirms overfitting. The price is k training runs.
 
+Pages: 173-175 (Train and Evaluate on the Training Set; Better Evaluation Using Cross-Validation)
+
 ## 17. When and why is RandomizedSearchCV preferable to GridSearchCV?
 
 Grid search tries every combination you list. Randomized search evaluates a fixed number of combinations (n_iter), sampling a value for each hyperparameter at every iteration. That pays off in large search spaces:
@@ -177,6 +205,8 @@ Grid search tries every combination you list. Randomized search evaluates a fixe
 Give each hyperparameter a list of values or a distribution, e.g., param_distributions={"random_forest__max_features": randint(low=2, high=20)}, with randint from scipy.stats.
 
 HalvingRandomSearchCV and HalvingGridSearchCV go further: they train many candidates on a small part of the training set, keep the best, and give the survivors more resources each round.
+
+Pages: 179-180 (Randomized Search)
 
 ## 18. How should you evaluate your final model on the test set, and what must you resist doing afterwards?
 
@@ -196,6 +226,8 @@ rmse_lower, rmse_upper = boot_result.confidence_interval
 
 After heavy hyperparameter tuning, the test score is usually a bit worse than the cross-validation score, because the system ended up tuned to the validation data. Resist tweaking hyperparameters to make the test number look better: those gains are unlikely to generalize to new data.
 
+Pages: 182-183 (Evaluate Your System on the Test Set)
+
 ## 19. How do you save a trained model and serve it in production, and what are the main deployment options?
 
 Save the whole pipeline, preprocessing included, with joblib.dump(final_model, "my_california_housing_model.pkl"), and load it in production with joblib.load(). The file doesn't contain your code, so every custom function and class the pipeline uses (column_ratio, ClusterSimilarity, and so on) must be defined or imported in the production code before loading.
@@ -205,9 +237,13 @@ Deployment options:
 - Wrap it in a web service that the application queries through a REST API: you can upgrade the model without interrupting the app, load-balance across several instances, and write the app in any language.
 - Use a cloud platform such as Google's Vertex AI: upload the saved model to Google Cloud Storage and create a model version, which gives you a scalable prediction service taking and returning JSON.
 
+Pages: 183-185 (Launch, Monitor, and Maintain Your System)
+
 ## 20. Once a model is deployed, what does monitoring and maintaining it involve?
 
 - Monitor live performance and alert on drops: sudden ones from broken infrastructure, and slow decay from data drift, which can go unnoticed for long. Use downstream metrics where possible (e.g., sales of recommended products); otherwise have human raters (experts, crowd workers, even users) label a sample of predictions, especially uncertain ones.
 - Monitor input quality: alert when more inputs are missing a feature, when a feature's mean or standard deviation drifts from the training set's, or when a categorical feature shows new categories. This may catch problems earlier.
 - Automate retraining: collect and label fresh data, retrain and fine-tune on a schedule, and deploy the new model only if it does at least as well as the old one on the updated test set, including on subsets such as rich versus poor districts.
 - Keep backups of every model and dataset version, for quick rollback and comparison.
+
+Pages: 185-187 (Launch, Monitor, and Maintain Your System)

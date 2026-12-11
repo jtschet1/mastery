@@ -15,6 +15,8 @@ Each fp32 parameter takes 4 bytes, so the weights alone need 4 GB; inference als
 
 Switching to 16-bit floats halves the size of the weights and activations. Quantizing the weights to 8-bit integers divides their size by almost 4 (almost 8 with 4 bits), and integer arithmetic is also faster and more energy efficient: on smartphones, int8 operations are typically 2 to 4 times faster than fp32 and use 5 to 10 times less energy.
 
+Pages: 1252-1253, 1264 (Mixed Precision and Quantization; Quantization)
+
 ## 2. How is a float32 number laid out in bits, and how do you compute its value?
 
 IEEE 754 float32 has 1 sign bit S, 8 exponent bits E (0 to 255) and 23 fraction bits F:
@@ -23,6 +25,8 @@ IEEE 754 float32 has 1 sign bit S, 8 exponent bits E (0 to 255) and 23 fraction 
 - E = 0 and F = 0 gives ±0; E = 255 gives ±∞ if F = 0, and NaN otherwise.
 
 The largest float32 is about 3.4 × 10³⁸. Other float formats only change the split: float16 has 5 exponent bits (bias 15) and 10 fraction bits, bfloat16 has 8 and 7, and fp8 E4M3 has 4 and 3. Exponent bits buy range; fraction bits buy precision.
+
+Pages: 1253-1256 (Common Number Representations)
 
 ## 3. How are weights quantized to fewer than 8 bits usually stored in memory?
 
@@ -35,6 +39,8 @@ high, low = packed >> 4, packed & 0xF  # unpacks 12 and 5
 
 Likewise, four 2-bit values fit in a byte. Ternary weights (−1, 0 or +1) can be stored five per byte by adding 1 to each and treating them as base-3 digits: since 3⁵ = 243 ≤ 256, that's 1.6 bits per weight, 20 times less than fp32. You can even go down to 1 bit per weight (8 per byte, each bit meaning −1 or +1), but keeping reasonable accuracy with such severe quantization is very hard.
 
+Pages: 1256 (Common Number Representations)
+
 ## 4. How do you convert a PyTorch model to half precision, or build it in 16 bits from the start, and what do you need to watch out for?
 
 - model.half() converts all the parameters of a trained fp32 model to float16. This halves the model's size, usually with little impact on quality, and it often runs almost twice as fast on GPUs with 16-bit support.
@@ -44,6 +50,8 @@ Likewise, four 2-bit values fit in a byte. Ternary weights (−1, 0 or +1) can b
 
 Shrinking a trained model this way is fairly safe, but training directly in float16 can fail to converge because of underflows and overflows.
 
+Pages: 1257-1258 (Reduced Precision Models)
+
 ## 5. Compare float16 and bfloat16 for training. What can go wrong with each?
 
 Both use 16 bits, split differently:
@@ -52,11 +60,15 @@ Both use 16 bits, split differently:
 
 If you still hit convergence issues with both, switch to mixed-precision training.
 
+Pages: 1258-1259 (Reduced Precision Models)
+
 ## 6. What is loss scaling, why does float16 training need it, and how does dynamic loss scaling choose the factor?
 
 Many gradients are smaller than float16's smallest positive value (about 6 × 10⁻⁸), so they underflow to zero. Multiplying the loss by a large factor (e.g., 2¹⁶) multiplies every gradient by the same factor during backpropagation, lifting them into range. The gradients must be scaled back down before the optimizer step, ideally in fp32 so they don't underflow again. Too large a factor causes overflows instead: infinite or NaN gradients.
 
 You can choose a fixed factor from gradient statistics measured during a short fp32 run, or use dynamic loss scaling: if any gradient is infinite or NaN, skip that optimizer step and reduce the factor (e.g., halve it); otherwise, increase it periodically (e.g., double it every 2,000 steps). PyTorch's torch.amp.GradScaler implements this.
+
+Pages: 1258-1259, 1262-1263 (Reduced Precision Models; Mixed-Precision Training)
 
 ## 7. Walk through one iteration of mixed-precision training. Why does it use less memory than fp32 training despite keeping two copies of the weights?
 
@@ -67,6 +79,8 @@ You can choose a fixed factor from gradient statistics measured during a short f
 5. Apply the optimizer step to the fp32 primary weights, so small updates to large weights aren't rounded away (fp32 has 23 fraction bits).
 
 The parameters take 50% more memory than in fp32 training, but most training memory goes to activations, which are now 16-bit, so mixed precision needs only a bit more than half the memory, and it typically runs about twice as fast (depending on the model, batch size and hardware). After training, you can drop the fp32 copy and keep a pure 16-bit model.
+
+Pages: 1260-1262 (Mixed-Precision Training)
 
 ## 9. Explain asymmetric linear quantization to n-bit unsigned integers: the scale, the zero point, and dequantization.
 
@@ -80,6 +94,8 @@ s = (b − a) / (2ⁿ − 1), z = −round(a / s), qᵢ = round(wᵢ / s) + z (c
 
 For example, with 8 bits and weights in [−0.1, 0.6], s ≈ 0.002745 and z = 36, so 0.1 becomes 72, which dequantizes to about 0.0988. A useful property: 0.0 maps exactly to z and comes back as exactly 0.0, which matters for sparse weights and for the many zeros that ReLU outputs.
 
+Pages: 1264-1266 (Linear Quantization)
+
 ## 10. How does symmetric linear quantization differ from asymmetric quantization, and when would you use each?
 
 Symmetric quantization maps values to signed integers centered on zero, with no zero point:
@@ -92,6 +108,8 @@ With 8 bits that's −127 to +127 (leaving out −128 keeps the range symmetric)
 
 In practice, symmetric quantization is generally preferred for weights, which tend to be fairly symmetric around zero, and asymmetric quantization for activations, especially after ReLU, which outputs only nonnegative values.
 
+Pages: 1267-1269 (Linear Quantization)
+
 ## 12. What's the difference between dynamic and static quantization, and when is each a good fit?
 
 Weights are fixed after training, so they can always be quantized ahead of time. The difference is how activations are handled, since their range depends on the inputs:
@@ -100,6 +118,8 @@ Weights are fixed after training, so they can always be quantized ahead of time.
 
 Both degrade accuracy somewhat, especially at 4 bits or fewer.
 
+Pages: 1265-1266, 1270-1272, 1275 (Linear Quantization; Dynamic quantization; Static quantization)
+
 ## 15. How does quantization-aware training work, how do gradients get through the rounding, and how do you set it up with torch.ao.quantization?
 
 QAT trains the model, or fine-tunes a pretrained one for a few epochs at a low learning rate, with fake quantization: in the forward pass, weights and some activations are quantized and immediately dequantized, so the model experiences exactly the noise real quantization will add and learns to cope with it. This loses less accuracy than post-training quantization and makes aggressive quantization (4 bits or less) practical.
@@ -107,6 +127,8 @@ QAT trains the model, or fine-tunes a pretrained one for a few epochs at a low l
 Rounding has zero gradient almost everywhere, so backpropagation uses the straight-through estimator: the backward pass treats fake quantization as the identity function, letting gradients through unchanged. This works because the loss surface is fairly smooth locally, so the gradient at the rounded value is close to the gradient at the original one.
 
 In PyTorch: set model.qconfig = get_default_qat_qconfig(engine), call torch.ao.quantization.prepare_qat(model, inplace=True) to insert fake quantization and observers, train normally, then call convert(model.eval(), inplace=True).
+
+Pages: 1275-1277 (Quantization-Aware Training (QAT))
 
 ## 17. What is NF4 quantization, and which techniques does QLoRA combine to fine-tune huge models on a single GPU?
 
@@ -121,6 +143,8 @@ QLoRA combines:
 
 With it, the authors fine-tuned a 65-billion-parameter model on a single 48 GB GPU with only a small accuracy drop.
 
+Pages: 1279 (Quantizing LLMs Using the bitsandbytes Library)
+
 ## 18. How do GPTQ and AWQ quantize LLM weights to 4 bits while limiting the accuracy loss?
 
 Both are post-training, weight-only methods: weights are stored in 4 bits and dequantized when needed, while activations stay in floating point, which suits inference but not training.
@@ -129,11 +153,15 @@ Both are post-training, weight-only methods: weights are stored in 4 bits and de
 
 You can apply both with the Hugging Face Optimum library.
 
+Pages: 1280-1281 (Using Pre-Quantized Models)
+
 ## 19. What is GGUF, what does a quantization type like Q4_K_M mean, and how do you load pre-quantized models from the Hugging Face Hub?
 
 GGUF is the binary file format used by llama.cpp and the tools built on it, such as Ollama and LM Studio. A single file bundles the weights with the tokenizer, special tokens, model architecture and other metadata. Its quantization types have names like Q4_K_M: Q4 means 4-bit, K means per-block quantization (each small block of weights gets its own quantization parameters), and M means the medium size and precision option at that bit width (the others being S and L). Newer types include IQ (importance-aware) and TQ (ternary).
 
 Every Hub repository is a Git repo, and quantized variants often live on a separate branch, so pass revision= (a branch, tag or commit hash) to from_pretrained(), after checking the model card for what's available. For a GGUF model, pass the file name with gguf_file=, e.g., from_pretrained("TheBloke/TinyLlama-1.1B-Chat-v1.0-GGUF", gguf_file="tinyllama-1.1b-chat-v1.0.Q6_K.gguf").
+
+Pages: 1281-1282 (Using Pre-Quantized Models)
 
 ## 20. Besides lower precision and quantization, what other techniques can shrink a model?
 
@@ -142,3 +170,5 @@ Every Hub repository is a Git repo, and quantized variants often live on a separ
 - Distillation: train a small student model to reproduce a large teacher model's outputs.
 - Layer fusion: after training, fold a batch-norm layer into the linear or convolutional layer just before it, since at inference both are linear operations (torch.quantization.fuse_modules(), or Optimum). Fuse before quantizing: fewer layers means less quantization noise.
 - Low-rank factorization: replace a big weight matrix with the product of two thin ones, e.g., Linear(10_000, 20_000) with Linear(10_000, 100) followed by Linear(100, 20_000), cutting about 200 million parameters to 3 million, and the compute with them. The middle size trades accuracy for size, and a trained layer can be factorized with SVD.
+
+Pages: 1282-1284 (Using Pre-Quantized Models)
