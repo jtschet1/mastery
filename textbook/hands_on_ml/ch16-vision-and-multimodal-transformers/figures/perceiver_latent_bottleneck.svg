@@ -1,0 +1,219 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="504.375977pt" height="243.36pt" viewBox="0 0 504.375977 243.36" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-12-16T22:40:14.441662</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.11.2, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 243.36 
+L 504.375977 243.36 
+L 504.375977 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 36.573977 210.384 
+L 317.805977 210.384 
+L 317.805977 188.208 
+L 36.573977 188.208 
+z
+" clip-path="url(#pef716cb171)" style="fill: #eceef1; stroke: #6b7280; stroke-width: 1.5; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 54.541577 139.0512 
+L 151.410377 139.0512 
+Q 154.535177 139.0512 154.535177 136.0944 
+L 154.535177 107.2656 
+Q 154.535177 104.3088 151.410377 104.3088 
+L 54.541577 104.3088 
+Q 51.416777 104.3088 51.416777 107.2656 
+L 51.416777 136.0944 
+Q 51.416777 139.0512 54.541577 139.0512 
+z
+" clip-path="url(#pef716cb171)" style="fill: #d6eaf8; stroke: #0072b2; stroke-width: 1.5; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 181.486577 139.0512 
+L 251.013377 139.0512 
+Q 254.138177 139.0512 254.138177 136.0944 
+L 254.138177 107.2656 
+Q 254.138177 104.3088 251.013377 104.3088 
+L 181.486577 104.3088 
+Q 178.361777 104.3088 178.361777 107.2656 
+L 178.361777 136.0944 
+Q 178.361777 139.0512 181.486577 139.0512 
+z
+" clip-path="url(#pef716cb171)" style="fill: #f3dce8; stroke: #cc79a7; stroke-width: 1.5; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 279.136577 139.0512 
+L 348.663377 139.0512 
+Q 351.788177 139.0512 351.788177 136.0944 
+L 351.788177 107.2656 
+Q 351.788177 104.3088 348.663377 104.3088 
+L 279.136577 104.3088 
+Q 276.011777 104.3088 276.011777 107.2656 
+L 276.011777 136.0944 
+Q 276.011777 139.0512 279.136577 139.0512 
+z
+" clip-path="url(#pef716cb171)" style="fill: #d6eaf8; stroke: #0072b2; stroke-width: 1.5; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 376.786577 139.0512 
+L 454.125377 139.0512 
+Q 457.250177 139.0512 457.250177 136.0944 
+L 457.250177 107.2656 
+Q 457.250177 104.3088 454.125377 104.3088 
+L 376.786577 104.3088 
+Q 373.661777 104.3088 373.661777 107.2656 
+L 373.661777 136.0944 
+Q 373.661777 139.0512 376.786577 139.0512 
+z
+" clip-path="url(#pef716cb171)" style="fill: #d5f0e6; stroke: #009e73; stroke-width: 1.5; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 355.303577 212.9712 
+L 475.608377 212.9712 
+Q 478.733177 212.9712 478.733177 210.0144 
+L 478.733177 188.5776 
+Q 478.733177 185.6208 475.608377 185.6208 
+L 355.303577 185.6208 
+Q 352.178777 185.6208 352.178777 188.5776 
+L 352.178777 210.0144 
+Q 352.178777 212.9712 355.303577 212.9712 
+z
+" clip-path="url(#pef716cb171)" style="fill: #d5f0e6; stroke: #009e73; stroke-width: 1.5; stroke-linejoin: miter"/>
+   </g>
+   <g id="text_1">
+    <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #1f2933" x="177.189977" y="201.894047" transform="rotate(-0 177.189977 201.894047)">M input tokens (e.g., 50,176 pixels)</text>
+   </g>
+   <g id="text_2">
+    <text style="font-size: 9.5px; font-family: 'DejaVu Sans'; fill: #1f2933" transform="translate(66.757969 118.446846)">N latent tokens</text>
+    <text style="font-size: 9.5px; font-family: 'DejaVu Sans'; fill: #1f2933" transform="translate(57.235703 129.849443)">(e.g., 512, learned)</text>
+   </g>
+   <g id="patch_8">
+    <path d="M 155.706977 121.68 
+Q 166.448477 121.68 175.512926 121.68 
+" style="fill: none; stroke: #6b7280; stroke-width: 1.5; stroke-linecap: round"/>
+    <path d="M 170.712926 119.28 
+L 175.512926 121.68 
+L 170.712926 124.08 
+z
+" style="fill: #6b7280; stroke: #6b7280; stroke-width: 1.5; stroke-linecap: round"/>
+   </g>
+   <g id="text_3">
+    <text style="font-size: 9.5px; font-family: 'DejaVu Sans'; fill: #1f2933" transform="translate(180.554469 118.446846)">cross-attention</text>
+    <text style="font-size: 9.5px; font-family: 'DejaVu Sans'; fill: #1f2933" transform="translate(185.974664 129.849443)">to the inputs</text>
+   </g>
+   <g id="patch_9">
+    <path d="M 216.249977 186.36 
+Q 216.249977 163.26 216.249977 141.837051 
+" style="fill: none; stroke: #cc79a7; stroke-width: 1.5; stroke-linecap: round"/>
+    <path d="M 213.849977 146.637051 
+L 216.249977 141.837051 
+L 218.649977 146.637051 
+z
+" style="fill: #cc79a7; stroke: #cc79a7; stroke-width: 1.5; stroke-linecap: round"/>
+   </g>
+   <g id="text_4">
+    <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #cc79a7" x="222.108977" y="166.522242" transform="rotate(-0 222.108977 166.522242)">keys and values</text>
+   </g>
+   <g id="patch_10">
+    <path d="M 255.309977 121.68 
+Q 265.074977 121.68 273.162926 121.68 
+" style="fill: none; stroke: #6b7280; stroke-width: 1.5; stroke-linecap: round"/>
+    <path d="M 268.362926 119.28 
+L 273.162926 121.68 
+L 268.362926 124.08 
+z
+" style="fill: #6b7280; stroke: #6b7280; stroke-width: 1.5; stroke-linecap: round"/>
+   </g>
+   <g id="text_5">
+    <text style="font-size: 9.5px; font-family: 'DejaVu Sans'; fill: #1f2933" transform="translate(282.390406 118.446846)">self-attention</text>
+    <text style="font-size: 9.5px; font-family: 'DejaVu Sans'; fill: #1f2933" transform="translate(280.806578 129.849443)">on the latents</text>
+   </g>
+   <g id="patch_11">
+    <path d="M 352.959977 121.68 
+Q 362.724977 121.68 370.812926 121.68 
+" style="fill: none; stroke: #6b7280; stroke-width: 1.5; stroke-linecap: round"/>
+    <path d="M 366.012926 119.28 
+L 370.812926 121.68 
+L 366.012926 124.08 
+z
+" style="fill: #6b7280; stroke: #6b7280; stroke-width: 1.5; stroke-linecap: round"/>
+   </g>
+   <g id="text_6">
+    <text style="font-size: 9.5px; font-family: 'DejaVu Sans'; fill: #1f2933" transform="translate(379.760469 118.446846)">cross-attention</text>
+    <text style="font-size: 9.5px; font-family: 'DejaVu Sans'; fill: #1f2933" transform="translate(383.510742 129.849443)">to the latents</text>
+   </g>
+   <g id="text_7">
+    <text style="font-size: 9.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #1f2933" x="415.455977" y="201.764145" transform="rotate(-0 415.455977 201.764145)">O output query tokens</text>
+   </g>
+   <g id="patch_12">
+    <path d="M 415.455977 184.512 
+Q 415.455977 162.336 415.455977 141.837051 
+" style="fill: none; stroke: #009e73; stroke-width: 1.5; stroke-linecap: round"/>
+    <path d="M 413.055977 146.637051 
+L 415.455977 141.837051 
+L 417.855977 146.637051 
+z
+" style="fill: #009e73; stroke: #009e73; stroke-width: 1.5; stroke-linecap: round"/>
+   </g>
+   <g id="text_8">
+    <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #009e73" x="421.314977" y="164.674242" transform="rotate(-0 421.314977 164.674242)">queries</text>
+   </g>
+   <g id="patch_13">
+    <path d="M 415.455977 103.2 
+Q 415.455977 86.568 415.455977 71.613051 
+" style="fill: none; stroke: #009e73; stroke-width: 1.5; stroke-linecap: round"/>
+    <path d="M 413.055977 76.413051 
+L 415.455977 71.613051 
+L 417.855977 76.413051 
+z
+" style="fill: #009e73; stroke: #009e73; stroke-width: 1.5; stroke-linecap: round"/>
+   </g>
+   <g id="text_9">
+    <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #1f2933" x="415.455977" y="63.293656" transform="rotate(-0 415.455977 63.293656)">O outputs</text>
+   </g>
+   <g id="text_10">
+    <text style="font-size: 9.5px; font-family: 'DejaVu Sans'; fill: #cc79a7" transform="translate(184.850992 79.638475)">M × N scores</text>
+    <text style="font-size: 9.5px; font-family: 'DejaVu Sans'; fill: #cc79a7" transform="translate(191.366656 91.041072)">linear in M</text>
+   </g>
+   <g id="text_11">
+    <text style="font-size: 9.5px; font-family: 'DejaVu Sans'; fill: #0072b2" transform="translate(283.045758 68.393176)">N × N scores</text>
+    <text style="font-size: 9.5px; font-family: 'DejaVu Sans'; fill: #0072b2" transform="translate(277.784391 79.795773)">independent of</text>
+    <text style="font-size: 9.5px; font-family: 'DejaVu Sans'; fill: #0072b2" transform="translate(294.106578 91.198371)">M and O</text>
+   </g>
+   <g id="text_12">
+    <text style="font-size: 9.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #009e73" x="415.455977" y="35.444145" transform="rotate(-0 415.455977 35.444145)">O × N scores, linear in O</text>
+   </g>
+   <g id="text_13">
+    <text style="font-size: 9.5px; font-family: 'DejaVu Sans'; fill: #1f2933" transform="translate(10.8 33.438846)">The inputs never attend to each other,</text>
+    <text style="font-size: 9.5px; font-family: 'DejaVu Sans'; fill: #1f2933" transform="translate(39.783164 44.841443)">so there is no M × M term.</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="pef716cb171">
+   <rect x="24.855977" y="10.8" width="468.72" height="221.76"/>
+  </clipPath>
+ </defs>
+</svg>

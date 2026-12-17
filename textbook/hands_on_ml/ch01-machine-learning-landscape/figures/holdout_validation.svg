@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="470.565625pt" height="226.728pt" viewBox="0 0 470.565625 226.728" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-12-16T22:34:39.464215</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.11.2, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 226.728 
+L 470.565625 226.728 
+L 470.565625 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 13.4784 56.748672 
+L 275.9616 56.748672 
+Q 279.5328 56.748672 279.5328 53.466624 
+L 279.5328 29.671776 
+Q 279.5328 26.389728 275.9616 26.389728 
+L 13.4784 26.389728 
+Q 9.9072 26.389728 9.9072 29.671776 
+L 9.9072 53.466624 
+Q 9.9072 56.748672 13.4784 56.748672 
+z
+" clip-path="url(#pad6d7a57d8)" style="fill: #0072b2"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 285.7824 56.748672 
+L 360.7776 56.748672 
+Q 364.3488 56.748672 364.3488 53.466624 
+L 364.3488 29.671776 
+Q 364.3488 26.389728 360.7776 26.389728 
+L 285.7824 26.389728 
+Q 282.2112 26.389728 282.2112 29.671776 
+L 282.2112 53.466624 
+Q 282.2112 56.748672 285.7824 56.748672 
+z
+" clip-path="url(#pad6d7a57d8)" style="fill: #e69f00"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 375.0624 56.748672 
+L 454.5216 56.748672 
+Q 458.0928 56.748672 458.0928 53.466624 
+L 458.0928 29.671776 
+Q 458.0928 26.389728 454.5216 26.389728 
+L 375.0624 26.389728 
+Q 371.4912 26.389728 371.4912 29.671776 
+L 371.4912 53.466624 
+Q 371.4912 56.748672 375.0624 56.748672 
+z
+" clip-path="url(#pad6d7a57d8)" style="fill: #d55e00"/>
+   </g>
+   <g id="text_1">
+    <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #6b7280" x="10.8" y="21.0564" transform="rotate(-0 10.8 21.0564)">All the data</text>
+   </g>
+   <g id="text_2">
+    <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #ffffff" x="144.72" y="44.167247" transform="rotate(-0 144.72 44.167247)">reduced training set</text>
+   </g>
+   <g id="text_3">
+    <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #1f2933" x="323.28" y="44.167247" transform="rotate(-0 323.28 44.167247)">validation set</text>
+   </g>
+   <g id="text_4">
+    <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #ffffff" x="414.792" y="44.166856" transform="rotate(-0 414.792 44.166856)">test set</text>
+   </g>
+   <g id="patch_5">
+    <path d="M 13.917114 62.082 
+Q 187.128315 62.082 360.339517 62.082 
+" style="fill: none; stroke: #6b7280; stroke-linecap: round"/>
+    <path d="M 18.317114 64.282 
+L 13.917114 62.082 
+L 18.317114 59.882 
+" style="fill: none; stroke: #6b7280; stroke-linecap: round"/>
+    <path d="M 355.939517 59.882 
+L 360.339517 62.082 
+L 355.939517 64.282 
+" style="fill: none; stroke: #6b7280; stroke-linecap: round"/>
+   </g>
+   <g id="text_5">
+    <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #6b7280" x="187.128" y="74.38968" transform="rotate(-0 187.128 74.38968)">full training set</text>
+   </g>
+   <g id="text_6">
+    <text style="font-size: 10px; font-family: 'DejaVu Sans'; fill: #1f2933" transform="translate(10.8 99.70428)">1. Train each candidate model (different model types and hyperparameter</text>
+    <text style="font-size: 10px; font-family: 'DejaVu Sans'; fill: #1f2933" transform="translate(10.8 111.707014)">    values) on the reduced training set.</text>
+   </g>
+   <g id="text_7">
+    <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1f2933" x="10.8" y="142.628687" transform="rotate(-0 10.8 142.628687)">2. Evaluate each candidate on the validation set; keep the best one.</text>
+   </g>
+   <g id="text_8">
+    <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1f2933" x="10.8" y="174.628655" transform="rotate(-0 10.8 174.628655)">3. Retrain the best model on the full training set (validation set included).</text>
+   </g>
+   <g id="text_9">
+    <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1f2933" x="10.8" y="206.628623" transform="rotate(-0 10.8 206.628623)">4. Evaluate that final model once on the test set: the estimate of the generalization error.</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="pad6d7a57d8">
+   <rect x="10.8" y="10.8" width="446.4" height="205.128"/>
+  </clipPath>
+ </defs>
+</svg>

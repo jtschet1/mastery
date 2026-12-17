@@ -26,6 +26,30 @@ sits in the book folder). Pages are the PDF's page numbers:
 
     Pages: 211-213, 220 (Precision and Recall; The Precision/Recall Trade-Off)
 
+A card can also carry, all optional:
+
+    ## 104. Your validation error rises every epoch. What do you check first?
+    Type: scenario                  <- or "foundation": shown as a label on the card
+
+    Answer text...
+
+    Figure: kfold.svg | How 5 folds rotate    <- an image from the chapter's figures/
+                                                 folder, shown at that spot in the answer
+    ```math
+    F1 = 2 × precision × recall / (precision + recall)    <- a formula, shown as a
+    ```                                                      display block
+
+    Pages: 201-202 (Confusion Matrices)
+
+    ### Choices                     <- multiple-choice mode: exactly 4 options,
+    + The one correct answer           "+" marks the correct one
+    - A plausible wrong answer
+    - Another, ideally a neighbouring concept's definition
+    - Another
+
+Figures are made by each chapter's figures/make_figures.py (matplotlib, styled by
+figstyle.py here), so they can be regenerated.
+
 The leading "1." is optional; cards are numbered by position when it's absent.
 Every "##" heading becomes a card, so keep stray sections out of these files (or
 demote them to "###", which is treated as part of the answer body). Text before
@@ -90,6 +114,12 @@ FENCE = re.compile(r"^[ \t]*```.*?^[ \t]*```[ \t]*$", re.MULTILINE | re.DOTALL)
 # "Pages: 211-213, 220 (Section; Other Section)" as an answer's last line.
 PAGES = re.compile(r"^Pages?:[ \t]*(\d[\d\s,\-–]*?)[ \t]*(?:\((.+)\))?[ \t]*$", re.MULTILINE)
 
+CHOICES = re.compile(r"^###\s+Choices\s*$", re.MULTILINE | re.IGNORECASE)
+CHOICE = re.compile(r"^([+-])\s+(.+)$")
+TYPE = re.compile(r"^Type:[ \t]*(\w+)[ \t]*$", re.MULTILINE | re.IGNORECASE)
+CARD_TYPES = ("foundation", "scenario")
+FIGURE = re.compile(r"^Figure:[ \t]*(\S+?)[ \t]*(?:\|[ \t]*(.*?))?[ \t]*$", re.MULTILINE)
+
 PROBLEMS_FILE = "coding_problems.md"
 SECTION = re.compile(r"^###\s+(Starter|Hints|Solution)\s*$", re.MULTILINE | re.IGNORECASE)
 FIELD = re.compile(r"^(Source|Solution):\s*(.+?)\s*$", re.IGNORECASE)
@@ -139,11 +169,43 @@ def parse_cards(path, kind, prefix):
     headings = [h for h in CARD_HEADING.finditer(text)
                 if not any(start <= h.start() < end for start, end in code)]
 
-    cards, empty, uncited = [], [], []
+    cards, empty, uncited, errors = [], [], [], []
     for i, heading in enumerate(headings):
         end = headings[i + 1].start() if i + 1 < len(headings) else len(text)
         number = int(heading.group(1)) if heading.group(1) else i + 1
         body = text[heading.end():end]
+        # "### Choices" ends the answer: the multiple-choice options follow it.
+        choices, answer_index = [], None
+        marks = outside_code(body, CHOICES)
+        if marks:
+            for raw in body[marks[0].end():].strip().splitlines():
+                option = CHOICE.match(raw.strip())
+                if option:
+                    if option.group(1) == "+":
+                        answer_index = len(choices)
+                    choices.append(" ".join(option.group(2).split()))
+                elif raw.strip() and choices:
+                    choices[-1] += " " + " ".join(raw.split())  # a wrapped option
+            body = body[:marks[0].start()]
+            if len(choices) != 4 or body_choice_marks(text[heading.end():end]).count("+") != 1:
+                errors.append(f"card {number}: '### Choices' needs exactly 4 options, one marked '+'")
+        # A leading "Type:" line labels the card (foundation / scenario).
+        card_type = ""
+        typed = TYPE.match(body.lstrip())
+        if typed:
+            card_type = typed.group(1).lower()
+            if card_type not in CARD_TYPES:
+                errors.append(f"card {number}: Type must be one of {CARD_TYPES}")
+            body = body.lstrip()[typed.end():]
+        # "Figure: file | caption" lines become their own block, pointing at the image.
+        def figure(match):
+            image = path.parent / "figures" / match.group(1)
+            if not image.is_file():
+                errors.append(f"card {number}: figure {match.group(1)} not found in {path.parent.name}/figures/")
+            url = "../" + image.relative_to(TEXTBOOK_DIR).as_posix()
+            return f"\n\nFigure: {url} | {match.group(2) or ''}\n\n"
+        code_spans = [fence.span() for fence in FENCE.finditer(body)]
+        body = FIGURE.sub(lambda m: m.group(0) if any(a <= m.start() < b for a, b in code_spans) else figure(m), body)
         # The last "Pages:" line (outside code) is the citation, not answer text.
         cited = outside_code(body, PAGES)
         pages = sections = ""
@@ -162,6 +224,10 @@ def parse_cards(path, kind, prefix):
             "q": normalize(heading.group(2)),
             "a": answer,
         }
+        if card_type:
+            card["type"] = card_type
+        if choices:
+            card["choices"], card["correct"] = choices, answer_index
         if pages:
             card["pages"], card["sections"] = pages, sections
         else:
@@ -174,6 +240,12 @@ def parse_cards(path, kind, prefix):
     if uncited and len(uncited) < len(cards):
         print(f"  {path.name}: no 'Pages:' line on card(s) {uncited}")
 
+    no_choices = [c["n"] for c in cards if "choices" not in c]
+    if no_choices and len(no_choices) < len(cards):
+        print(f"  {path.name}: no '### Choices' on card(s) {no_choices}")
+    if errors:
+        sys.exit(f"  {path}:\n    " + "\n    ".join(errors))
+
     keys = [c["key"] for c in cards]
     duplicates = sorted({k for k in keys if keys.count(k) > 1})
     if duplicates:
@@ -181,6 +253,13 @@ def parse_cards(path, kind, prefix):
 
     title = TITLE.search(text)
     return cards, (title.group(1) if title else None)
+
+
+def body_choice_marks(body):
+    """The +/- markers of a card's '### Choices' options, in order."""
+    marks = outside_code(body, CHOICES)
+    lines = body[marks[0].end():].strip().splitlines() if marks else []
+    return [m.group(1) for m in (CHOICE.match(line.strip()) for line in lines) if m]
 
 
 def outside_code(text, pattern):

@@ -1,0 +1,206 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="434.52pt" height="291.742125pt" viewBox="0 0 434.52 291.742125" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-12-16T22:34:32.088742</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.11.2, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 291.742125 
+L 434.52 291.742125 
+L 434.52 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 152.939769 93.2604 
+L 265.698692 93.2604 
+Q 270.463154 93.2604 270.463154 88.4787 
+L 270.463154 35.08305 
+Q 270.463154 30.30135 265.698692 30.30135 
+L 152.939769 30.30135 
+Q 148.175308 30.30135 148.175308 35.08305 
+L 148.175308 88.4787 
+Q 148.175308 93.2604 152.939769 93.2604 
+z
+" clip-path="url(#pb369d70a33)" style="fill: #eef0f2; stroke: #6b7280; stroke-width: 1.5; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 65.591308 184.90965 
+L 162.468692 184.90965 
+Q 167.233154 184.90965 167.233154 180.12795 
+L 167.233154 126.7323 
+Q 167.233154 121.9506 162.468692 121.9506 
+L 65.591308 121.9506 
+Q 60.826846 121.9506 60.826846 126.7323 
+L 60.826846 180.12795 
+Q 60.826846 184.90965 65.591308 184.90965 
+z
+" clip-path="url(#pb369d70a33)" style="fill: #fbebc2; stroke: #e69f00; stroke-width: 1.5; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 240.288231 184.90965 
+L 353.047154 184.90965 
+Q 357.811615 184.90965 357.811615 180.12795 
+L 357.811615 126.7323 
+Q 357.811615 121.9506 353.047154 121.9506 
+L 240.288231 121.9506 
+Q 235.523769 121.9506 235.523769 126.7323 
+L 235.523769 180.12795 
+Q 235.523769 184.90965 240.288231 184.90965 
+z
+" clip-path="url(#pb369d70a33)" style="fill: #eef0f2; stroke: #6b7280; stroke-width: 1.5; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 168.821308 278.551275 
+L 265.698692 278.551275 
+Q 270.463154 278.551275 270.463154 273.769575 
+L 270.463154 220.373925 
+Q 270.463154 215.592225 265.698692 215.592225 
+L 168.821308 215.592225 
+Q 164.056846 215.592225 164.056846 220.373925 
+L 164.056846 273.769575 
+Q 164.056846 278.551275 168.821308 278.551275 
+z
+" clip-path="url(#pb369d70a33)" style="fill: #cdede3; stroke: #009e73; stroke-width: 1.5; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 319.695923 278.551275 
+L 416.573308 278.551275 
+Q 421.337769 278.551275 421.337769 273.769575 
+L 421.337769 220.373925 
+Q 421.337769 215.592225 416.573308 215.592225 
+L 319.695923 215.592225 
+Q 314.931462 215.592225 314.931462 220.373925 
+L 314.931462 273.769575 
+Q 314.931462 278.551275 319.695923 278.551275 
+z
+" clip-path="url(#pb369d70a33)" style="fill: #d6e9f5; stroke: #0072b2; stroke-width: 1.5; stroke-linejoin: miter"/>
+   </g>
+   <g id="text_1">
+    <text style="font-size: 9.5px; font-family: 'DejaVu Sans'; fill: #1f2933" transform="translate(151.79302 45.164781)">petal length ≤ 2.45 cm?</text>
+    <text style="font-size: 9.5px; font-family: 'DejaVu Sans'; fill: #1f2933" transform="translate(173.508684 57.989781)">samples = 150</text>
+    <text style="font-size: 9.5px; font-family: 'DejaVu Sans'; fill: #1f2933" transform="translate(161.466692 71.176227)">value = [50, 50, 50]</text>
+    <text style="font-size: 9.5px; font-family: 'DejaVu Sans'; fill: #1f2933" transform="translate(180.056262 83.639781)">gini = 0.667</text>
+   </g>
+   <g id="text_2">
+    <text style="font-size: 9.5px; font-family: 'DejaVu Sans'; fill: #1f2933" transform="translate(81.241641 136.814031)">samples = 50</text>
+    <text style="font-size: 9.5px; font-family: 'DejaVu Sans'; fill: #1f2933" transform="translate(72.221836 150.000477)">value = [50, 0, 0]</text>
+    <text style="font-size: 9.5px; font-family: 'DejaVu Sans'; fill: #1f2933" transform="translate(90.811406 162.464031)">gini = 0.0</text>
+    <text style="font-size: 9.5px; font-family: 'DejaVu Sans'; fill: #1f2933" transform="translate(79.688242 176.209344)">class = setosa</text>
+   </g>
+   <g id="text_3">
+    <text style="font-size: 9.5px; font-family: 'DejaVu Sans'; fill: #1f2933" transform="translate(241.189919 136.814031)">petal width ≤ 1.75 cm?</text>
+    <text style="font-size: 9.5px; font-family: 'DejaVu Sans'; fill: #1f2933" transform="translate(260.857145 149.639031)">samples = 100</text>
+    <text style="font-size: 9.5px; font-family: 'DejaVu Sans'; fill: #1f2933" transform="translate(251.837341 162.825477)">value = [0, 50, 50]</text>
+    <text style="font-size: 9.5px; font-family: 'DejaVu Sans'; fill: #1f2933" transform="translate(273.449099 175.289031)">gini = 0.5</text>
+   </g>
+   <g id="text_4">
+    <text style="font-size: 9.5px; font-family: 'DejaVu Sans'; fill: #1f2933" transform="translate(184.471641 230.455656)">samples = 54</text>
+    <text style="font-size: 9.5px; font-family: 'DejaVu Sans'; fill: #1f2933" transform="translate(175.451836 243.642102)">value = [0, 49, 5]</text>
+    <text style="font-size: 9.5px; font-family: 'DejaVu Sans'; fill: #1f2933" transform="translate(187.997031 256.105656)">gini = 0.168</text>
+    <text style="font-size: 9.5px; font-family: 'DejaVu Sans'; fill: #1f2933" transform="translate(175.291523 269.850969)">class = versicolor</text>
+   </g>
+   <g id="text_5">
+    <text style="font-size: 9.5px; font-family: 'DejaVu Sans'; fill: #1f2933" transform="translate(335.346256 230.455656)">samples = 46</text>
+    <text style="font-size: 9.5px; font-family: 'DejaVu Sans'; fill: #1f2933" transform="translate(326.326451 243.642102)">value = [0, 1, 45]</text>
+    <text style="font-size: 9.5px; font-family: 'DejaVu Sans'; fill: #1f2933" transform="translate(338.871647 256.105656)">gini = 0.043</text>
+    <text style="font-size: 9.5px; font-family: 'DejaVu Sans'; fill: #1f2933" transform="translate(329.15567 268.930656)">class = virginica</text>
+   </g>
+   <g id="patch_7">
+    <path d="M 179.758961 93.799596 
+Q 153.732021 107.606468 128.989047 120.732217 
+" style="fill: none; stroke: #1f2933; stroke-width: 1.3; stroke-linecap: round"/>
+    <path d="M 133.906969 120.613728 
+L 128.989047 120.732217 
+L 131.845009 116.726786 
+z
+" style="fill: #1f2933; stroke: #1f2933; stroke-width: 1.3; stroke-linecap: round"/>
+   </g>
+   <g id="text_6">
+    <text style="font-size: 9.5px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #1f2933" x="143.807885" y="108.080898" transform="rotate(-0 143.807885 108.080898)">yes</text>
+   </g>
+   <g id="patch_8">
+    <path d="M 238.813101 93.91478 
+Q 260.933756 107.605206 281.818515 120.530738 
+" style="fill: none; stroke: #1f2933; stroke-width: 1.3; stroke-linecap: round"/>
+    <path d="M 279.234875 116.344474 
+L 281.818515 120.530738 
+L 276.91932 120.085892 
+z
+" style="fill: #1f2933; stroke: #1f2933; stroke-width: 1.3; stroke-linecap: round"/>
+   </g>
+   <g id="text_7">
+    <text style="font-size: 9.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1f2933" x="270.860192" y="108.080898" transform="rotate(-0 270.860192 108.080898)">no</text>
+   </g>
+   <g id="patch_9">
+    <path d="M 271.221996 185.681282 
+Q 251.008897 200.250485 231.974882 213.969828 
+" style="fill: none; stroke: #1f2933; stroke-width: 1.3; stroke-linecap: round"/>
+    <path d="M 236.8307 213.181768 
+L 231.974882 213.969828 
+L 234.257925 209.612338 
+z
+" style="fill: #1f2933; stroke: #1f2933; stroke-width: 1.3; stroke-linecap: round"/>
+   </g>
+   <g id="text_8">
+    <text style="font-size: 9.5px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #1f2933" x="241.082308" y="200.726336" transform="rotate(-0 241.082308 200.726336)">yes</text>
+   </g>
+   <g id="patch_10">
+    <path d="M 322.057895 185.754293 
+Q 340.342622 200.251491 357.488443 213.845698 
+" style="fill: none; stroke: #1f2933; stroke-width: 1.3; stroke-linecap: round"/>
+    <path d="M 355.40745 209.38818 
+L 357.488443 213.845698 
+L 352.673832 212.835981 
+z
+" style="fill: #1f2933; stroke: #1f2933; stroke-width: 1.3; stroke-linecap: round"/>
+   </g>
+   <g id="text_9">
+    <text style="font-size: 9.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1f2933" x="350.267885" y="200.726336" transform="rotate(-0 350.267885 200.726336)">no</text>
+   </g>
+   <g id="text_10">
+    <text style="font-size: 10px; font-family: 'DejaVu Sans'; fill: #6b7280" transform="translate(14.770385 58.377555)">depth 0</text>
+    <text style="font-size: 10px; font-family: 'DejaVu Sans'; fill: #6b7280" transform="translate(14.770385 70.380289)">root node</text>
+   </g>
+   <g id="text_11">
+    <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #6b7280" x="14.770385" y="156.028172" transform="rotate(-0 14.770385 156.028172)">depth 1</text>
+   </g>
+   <g id="text_12">
+    <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #6b7280" x="14.770385" y="249.669797" transform="rotate(-0 14.770385 249.669797)">depth 2</text>
+   </g>
+   <g id="text_13">
+    <text style="font-size: 9.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #e69f00" x="114.03" y="196.511391" transform="rotate(-0 114.03 196.511391)">leaf node (pure)</text>
+   </g>
+   <g id="text_14">
+    <text style="font-size: 9.5px; font-family: 'DejaVu Sans'; fill: #6b7280" transform="translate(368.134615 150.196971)">split</text>
+    <text style="font-size: 9.5px; font-family: 'DejaVu Sans'; fill: #6b7280" transform="translate(368.134615 161.599568)">node</text>
+   </g>
+   <g id="text_15">
+    <text style="font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #1f2933" x="217.26" y="19.918125" transform="rotate(-0 217.26 19.918125)">A depth-2 decision tree trained on the iris petals</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="pb369d70a33">
+   <rect x="10.8" y="25.918125" width="412.92" height="255.024"/>
+  </clipPath>
+ </defs>
+</svg>

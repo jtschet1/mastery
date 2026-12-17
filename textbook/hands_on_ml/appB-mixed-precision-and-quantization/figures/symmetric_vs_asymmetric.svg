@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="542.687609pt" height="225.214125pt" viewBox="0 0 542.687609 225.214125" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-12-16T21:39:47.420964</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.11.2, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 225.214125 
+L 542.687609 225.214125 
+L 542.687609 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 104.856313 92.803802 
+L 278.084313 92.803802 
+L 278.084313 56.320706 
+L 104.856313 56.320706 
+z
+" clip-path="url(#pd0ea478bc4)" style="fill: url(#h9e6be6e295); stroke: #6b7280; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 278.084313 92.803802 
+L 451.312313 92.803802 
+L 451.312313 56.320706 
+L 278.084313 56.320706 
+z
+" clip-path="url(#pd0ea478bc4)" style="fill: #e69f00; opacity: 0.85; stroke: #6b7280; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 104.856313 190.09206 
+L 451.312313 190.09206 
+L 451.312313 153.608964 
+L 104.856313 153.608964 
+z
+" clip-path="url(#pd0ea478bc4)" style="fill: #009e73; opacity: 0.85; stroke: #6b7280; stroke-linejoin: miter"/>
+   </g>
+   <g id="text_1">
+    <text style="font-size: 10.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #1f2933" x="191.470313" y="77.290203" transform="rotate(-0 191.470313 77.290203)">−127 … −1: never used</text>
+   </g>
+   <g id="text_2">
+    <text style="font-size: 10.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #1f2933" x="364.698313" y="77.290203" transform="rotate(-0 364.698313 77.290203)">0 … 127 cover [0, 6]</text>
+   </g>
+   <g id="text_3">
+    <text style="font-size: 10.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #1f2933" x="278.084313" y="174.578461" transform="rotate(-0 278.084313 174.578461)">0 … 255 cover [0, 6]</text>
+   </g>
+   <g id="text_4">
+    <text style="font-size: 10.5px; font-family: 'DejaVu Sans'; fill: #1f2933" transform="translate(42.480469 70.988768)">Symmetric</text>
+    <text style="font-size: 10.5px; font-family: 'DejaVu Sans'; fill: #1f2933" transform="translate(24.10875 83.591639)">(signed bytes)</text>
+   </g>
+   <g id="text_5">
+    <text style="font-size: 10.5px; font-family: 'DejaVu Sans'; fill: #1f2933" transform="translate(36.493828 168.277026)">Asymmetric</text>
+    <text style="font-size: 10.5px; font-family: 'DejaVu Sans'; fill: #1f2933" transform="translate(10.8 180.879897)">(unsigned bytes)</text>
+   </g>
+   <g id="text_6">
+    <text style="font-size: 10.5px; font-family: 'DejaVu Sans'; fill: #1f2933" transform="translate(456.768313 70.988768)">step = 6 / 127</text>
+    <text style="font-size: 10.5px; font-family: 'DejaVu Sans'; fill: #1f2933" transform="translate(456.768313 83.590818)">≈ 0.047</text>
+   </g>
+   <g id="text_7">
+    <text style="font-size: 10.5px; font-family: 'DejaVu Sans'; fill: #1f2933" transform="translate(456.768313 168.277026)">step = 6 / 255</text>
+    <text style="font-size: 10.5px; font-family: 'DejaVu Sans'; fill: #1f2933" transform="translate(456.768313 180.879077)">≈ 0.024</text>
+   </g>
+   <g id="text_8">
+    <text style="font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #1f2933" x="271.264313" y="19.918125" transform="rotate(-0 271.264313 19.918125)">Quantizing values in [0, 6] (such as ReLU outputs) to 8 bits</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="pd0ea478bc4">
+   <rect x="25.744313" y="25.918125" width="491.04" height="188.496"/>
+  </clipPath>
+ </defs>
+ <defs>
+  <pattern id="h9e6be6e295" patternUnits="userSpaceOnUse" x="0" y="0" width="72" height="72">
+   <rect x="0" y="0" width="73" height="73" fill="#e5e7eb"/>
+   <path d="M -36 36 
+L 36 -36 
+M -32 40 
+L 40 -32 
+M -28 44 
+L 44 -28 
+M -24 48 
+L 48 -24 
+M -20 52 
+L 52 -20 
+M -16 56 
+L 56 -16 
+M -12 60 
+L 60 -12 
+M -8 64 
+L 64 -8 
+M -4 68 
+L 68 -4 
+M 0 72 
+L 72 0 
+M 4 76 
+L 76 4 
+M 8 80 
+L 80 8 
+M 12 84 
+L 84 12 
+M 16 88 
+L 88 16 
+M 20 92 
+L 92 20 
+M 24 96 
+L 96 24 
+M 28 100 
+L 100 28 
+M 32 104 
+L 104 32 
+M 36 108 
+L 108 36 
+" style="fill: #6b7280; stroke: #6b7280; stroke-width: 1.0; stroke-linecap: butt; stroke-linejoin: miter"/>
+  </pattern>
+ </defs>
+</svg>

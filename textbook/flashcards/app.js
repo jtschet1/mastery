@@ -68,6 +68,7 @@
     play: '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg>',
     stop: '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>',
     cards: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="6" width="14" height="14" rx="2"/><path d="M7 3h12a2 2 0 0 1 2 2v12"/></svg>',
+    check: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 11l3 3 8-8"/><path d="M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9"/></svg>',
     code: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m8 7-5 5 5 5M16 7l5 5-5 5"/></svg>'
   };
   function icon(name) { return h("span", { html: ICON[name], style: "display:inline-flex" }); }
@@ -115,23 +116,35 @@
 
   // ============================ rich text ==================================
   // Card and problem text is plain text with paragraphs, "- " / "1. " lists
-  // and ``` code blocks (see build_cards.py). Render those three things only.
+  // and ``` code blocks (see build_cards.py), plus two things that help a card
+  // teach: ```math blocks (a formula, shown large) and "Figure: file | caption" lines.
+  var FIGURE = /^Figure:\s*(\S+)\s*\|\s*(.*)$/;
   var LIST_ITEM = /^\s*(?:([-*•])|(\d{1,2})[.)])\s+/;
   function rich(text, extra) {
     var root = h("div", { class: "rich" + (extra ? " " + extra : "") });
     var lines = String(text || "").split("\n"), i = 0;
     while (i < lines.length) {
       if (/^\s*```/.test(lines[i])) {
-        var code = [];
+        var code = [], lang = lines[i].replace(/^\s*```/, "").trim().toLowerCase();
         i++;
         while (i < lines.length && !/^\s*```/.test(lines[i])) { code.push(lines[i]); i++; }
         i++;
+        if (lang === "math") { root.appendChild(h("pre", { class: "math", text: code.join("\n") })); continue; }
         var pre = h("pre", { class: "code" });
         pre.innerHTML = highlight(code.join("\n"));
         root.appendChild(pre);
         continue;
       }
       if (!lines[i].trim()) { i++; continue; }
+      var fig = FIGURE.exec(lines[i].trim());
+      if (fig) {
+        root.appendChild(h("figure", { class: "fig" },
+          h("a", { href: encodeURI(fig[1]), target: "_blank", rel: "noopener", title: "Open the figure full size", onclick: function (e) { e.stopPropagation(); } },
+            h("img", { src: encodeURI(fig[1]), alt: fig[2] || "Figure", loading: "lazy" })),
+          fig[2] ? h("figcaption", { text: fig[2] }) : null));
+        i++;
+        continue;
+      }
       var m = LIST_ITEM.exec(lines[i]);
       if (m) {
         var list = h(m[2] ? "ol" : "ul");
@@ -176,7 +189,7 @@
   // ============================ progress store =============================
   var KEY = "textbook-study/v2";
   function blank() {
-    return { version: 2, updated: 0, cards: {}, problems: {}, log: [], settings: { newPerDay: 15 } };
+    return { version: 2, updated: 0, cards: {}, problems: {}, log: [], tests: [], settings: { newPerDay: 15, mode: "recall", testSize: 20 } };
   }
   function normalize(s) {
     var b = blank();
@@ -185,6 +198,7 @@
     b.cards = s.cards || {};
     b.problems = s.problems || {};
     b.log = Array.isArray(s.log) ? s.log : [];
+    b.tests = Array.isArray(s.tests) ? s.tests : [];
     b.settings = Object.assign(b.settings, s.settings || {});
     return b;
   }
@@ -242,7 +256,7 @@
         if (remote && +remote.updated > S.updated) {
           S = normalize(remote);
           save(true);
-          if (!session && !running) { route(); }
+          if (!session && !exam && !running) { route(); }
         } else if (S.updated) {
           pushState();
         }
@@ -389,9 +403,11 @@
     current = null;
     view.textContent = "";
     if (name !== "study") { session = null; }
+    if (name !== "test") { exam = null; }
     if (!DECKS.length) { return renderEmpty(); }
     if (name === "deck" && deckById[parts[1]]) { renderDeck(deckById[parts[1]], parts[2] === "code" ? "code" : "cards"); }
     else if (name === "study") { renderStudy(parts[1] || "all"); }
+    else if (name === "test") { renderTest(parts[1]); }
     else if (name === "code" && deckById[parts[1]]) { renderCode(deckById[parts[1]], +parts[2] || 0); }
     else if (name === "search") { renderSearch(parts.slice(1).join("/")); }
     else { renderHome(); }
@@ -430,14 +446,18 @@
       h("div", null, h("h1", { text: queue ? "Today's review" : "All caught up" }), h("p", { text: heroText })),
       h("div", { class: "cta" },
         resume ? h("button", { onclick: function () { go(resume.href); } }, icon("code"), "Continue: " + resume.label) : null,
+        h("button", { onclick: function () { go("#/test"); } }, icon("check"), "Take a test", h("kbd", { text: "t" })),
         h("button", { class: "primary", disabled: !queue, onclick: function () { go("#/study/all"); } }, icon("cards"),
           queue ? "Study " + queue + " cards" : "No cards due", queue ? h("kbd", { text: "s" }) : null))));
 
+    var mc = choiceScore(), tests = testAverage();
     view.appendChild(h("div", { class: "stats", style: "margin-top:14px" },
       stat("Reviewed today", today),
       stat("Day streak", streak(counts, now), streak(counts, now) === 1 ? "day" : "days"),
       stat("Cards learned", tot.seen, "/ " + tot.total),
-      stat("Problems solved", tot.solved, "/ " + tot.problems)));
+      stat("Problems solved", tot.solved, "/ " + tot.problems),
+      stat("Multiple-choice score", mc.total ? mc.pct : "—", mc.total ? "% of " + mc.total : null),
+      stat("Test average", tests.n ? tests.pct : "—", tests.n ? "% over " + plural(tests.n, "test") : null)));
 
     view.appendChild(h("section", { class: "section" },
       h("div", { class: "section-head" }, h("h2", { text: "Activity" }), h("span", { class: "muted", text: "cards reviewed and problems solved per day, last 6 months" })),
@@ -468,7 +488,10 @@
           legendItem("var(--hard)", "learning"), legendItem("var(--heat-0)", "new"))));
     });
 
-    current = { onKey: function (k) { if (k === "s" && queue) { go("#/study/all"); return true; } } };
+    current = { onKey: function (k) {
+      if (k === "s" && queue) { go("#/study/all"); return true; }
+      if (k === "t") { go("#/test"); return true; }
+    } };
   }
   function stat(label, value, unit, cls) {
     return h("div", { class: "stat" + (cls ? " " + cls : "") }, h("div", { class: "k", text: label }),
@@ -527,7 +550,7 @@
 
   // ============================ deck page ==================================
   function renderDeck(deck, tab) {
-    var now = Date.now(), s = deckStats(deck, now);
+    var now = Date.now(), s = deckStats(deck, now), mc = choiceScore(deck.id), last = lastTest(deck.id);
     setCrumbs([{ text: deck.short }]);
     var queue = s.due + s.newToday;
     view.appendChild(h("div", { class: "page-head" },
@@ -535,12 +558,15 @@
         h("div", { class: "sub", text: deck.pdf ? "Every card cites the pages of the book that answer it." : "" })),
       h("div", { class: "row" },
         deck.problems.length ? h("button", { onclick: function () { go("#/code/" + encodeURIComponent(deck.id) + "/" + firstOpenProblem(deck)); } }, icon("code"), "Practice coding") : null,
+        testable(deck).length ? h("button", { onclick: function () { go("#/test/" + encodeURIComponent(deck.id)); } }, icon("check"), "Take a test", h("kbd", { text: "t" })) : null,
         h("button", { class: "primary", disabled: !queue, onclick: function () { go("#/study/" + encodeURIComponent(deck.id)); } }, icon("cards"),
           queue ? "Study " + queue + " cards" : "Nothing due", queue ? h("kbd", { text: "s" }) : null))));
 
     view.appendChild(h("div", { class: "stats" },
       stat("Due today", s.due, null, s.due ? "accent" : ""), stat("New today", s.newToday, "of " + s.fresh),
-      stat("Cards learned", s.seen, "/ " + s.total), stat("Problems solved", s.solved, "/ " + s.problems)));
+      stat("Cards learned", s.seen, "/ " + s.total), stat("Problems solved", s.solved, "/ " + s.problems),
+      stat("Multiple-choice score", mc.total ? mc.pct : "—", mc.total ? "% of " + mc.total : null),
+      stat("Last test", last ? Math.round(last[0] / last[1] * 100) : "—", last ? "% (" + last[0] + " / " + last[1] + ")" : null)));
 
     var body = h("div");
     var tabs = h("div", { class: "tabs", role: "tablist" });
@@ -554,9 +580,14 @@
     view.appendChild(h("section", { class: "section" }, tabs, body));
     if (tab === "code") { problemList(deck, body); } else { cardList(deck, body, now); }
 
-    current = { onKey: function (k) { if (k === "s" && queue) { go("#/study/" + encodeURIComponent(deck.id)); return true; } } };
+    current = { onKey: function (k) {
+      if (k === "s" && queue) { go("#/study/" + encodeURIComponent(deck.id)); return true; }
+      if (k === "t" && testable(deck).length) { go("#/test/" + encodeURIComponent(deck.id)); return true; }
+    } };
   }
   function cardLabel(card) { return (card.kind === "exercise" ? "Book exercise " : "Additional exercise ") + card.n; }
+  var TYPE_NAME = { foundation: "Foundation", scenario: "Scenario" };
+  function typePill(card) { return TYPE_NAME[card.type] ? h("span", { class: "pill type-" + card.type, text: TYPE_NAME[card.type] }) : null; }
   function statusPill(st, now) {
     var kind = cardKind(st, now);
     if (kind === "new") { return h("span", { class: "pill new", text: "New" }); }
@@ -567,7 +598,8 @@
   function cardList(deck, body, now) {
     var input = h("input", { type: "search", placeholder: "Filter these cards", "aria-label": "Filter cards" });
     var which = h("select", { "aria-label": "Show" },
-      [["all", "All cards"], ["due", "Due"], ["new", "New"], ["learning", "Learning"], ["review", "Learned"]].map(function (o) { return h("option", { value: o[0], text: o[1] }); }));
+      [["all", "All cards"], ["due", "Due"], ["new", "New"], ["learning", "Learning"], ["review", "Learned"],
+        ["foundation", "Foundations"], ["scenario", "Scenarios"], ["figure", "With a figure"]].map(function (o) { return h("option", { value: o[0], text: o[1] }); }));
     var list = h("div", { class: "panel list" });
     body.appendChild(h("div", { class: "filters" }, input, which));
     body.appendChild(list);
@@ -580,16 +612,21 @@
         if (f === "new" && kind !== "new") { return; }
         if (f === "learning" && kind !== "learning") { return; }
         if (f === "review" && kind !== "young" && kind !== "mature") { return; }
+        if ((f === "foundation" || f === "scenario") && card.type !== f) { return; }
+        if (f === "figure" && !/(^|\n)Figure: /.test(card.a)) { return; }
         if (q && (card.q + " " + card.a).toLowerCase().indexOf(q) < 0) { return; }
         var bodyEl = null;
         var head = h("button", { class: "item-head", "aria-expanded": "false" },
           h("span", { class: "n", text: (card.kind === "exercise" ? "E" : "A") + card.n }),
-          h("span", { class: "t" }, card.q, h("small", { text: cardLabel(card) + (card.sections ? " · " + card.sections : "") })),
+          h("span", { class: "t" }, card.q, h("small", { text: (TYPE_NAME[card.type] ? TYPE_NAME[card.type] + " · " : "") + cardLabel(card) + (card.sections ? " · " + card.sections : "") })),
           statusPill(st, now));
         var item = h("div", { class: "item" }, head);
         head.addEventListener("click", function () {
           if (bodyEl) { bodyEl.remove(); bodyEl = null; head.setAttribute("aria-expanded", "false"); return; }
-          bodyEl = h("div", { class: "item-body" }, rich(card.a), citation(deck, card, "margin-top:12px"));
+          bodyEl = h("div", { class: "item-body" }, rich(card.a),
+            hasChoices(card) ? h("details", { class: "mc-peek" }, h("summary", { text: "Multiple-choice options" }),
+              choiceList(card, { order: [0, 1, 2, 3], picked: null, reveal: true })) : null,
+            citation(deck, card, "margin-top:12px"));
           item.appendChild(bodyEl);
           head.setAttribute("aria-expanded", "true");
         });
@@ -652,7 +689,8 @@
     setCrumbs(scope === "all" ? [{ text: "Review all chapters" }] : [{ text: deck.short, href: "#/deck/" + encodeURIComponent(deck.id) }, { text: "Review" }]);
     if (!session || session.scope !== scope) {
       var q = buildQueue(scope, Date.now());
-      session = { scope: scope, queue: q, total: q.length, done: 0, ratings: [0, 0, 0, 0, 0], start: Date.now(), history: [], revealed: false, ref: false };
+      session = { scope: scope, queue: q, total: q.length, done: 0, ratings: [0, 0, 0, 0, 0], start: Date.now(), history: [], revealed: false, ref: false,
+        mode: S.settings.mode === "choice" ? "choice" : "recall", order: null, picked: null, mcRight: 0, mcTotal: 0 };
     }
     drawStudy();
   }
@@ -669,56 +707,97 @@
       var k = cardKind(cardState(x.deck, x.card), now);
       counts[k === "new" ? "fresh" : k === "learning" ? "learning" : "review"]++;
     });
+    // Multiple choice: pick one of four, then see the full answer. Cards without options fall back to recall.
+    var mc = s.mode === "choice" && hasChoices(item.card);
+    if (mc && !s.order) { s.order = shuffled([0, 1, 2, 3]); }
+    var answered = mc && s.picked != null, right = answered && s.order[s.picked] === item.card.correct;
+    var shown = mc ? answered : s.revealed;
+    var leave = function () { go(session.scope === "all" ? "#/" : "#/deck/" + encodeURIComponent(session.scope)); };
+
     wrap.appendChild(h("div", { class: "study-top" },
       h("span", { class: "counts" },
         h("span", { class: "c-new", title: "New" }, h("b", { text: counts.fresh }), " new"),
         h("span", { class: "c-learn", title: "Learning" }, h("b", { text: counts.learning }), " learning"),
         h("span", { class: "c-rev", title: "Review" }, h("b", { text: counts.review }), " review")),
       h("span", { class: "spacer" }),
-      h("span", { text: s.done + " done · " + fmtDuration(now - s.start) })));
+      s.mcTotal ? h("span", { class: "score", title: "Multiple-choice answers this session", text: "Score " + s.mcRight + " / " + s.mcTotal }) : null,
+      h("span", { text: s.done + " done · " + fmtDuration(now - s.start) }),
+      modeToggle()));
     wrap.appendChild(h("div", { class: "progress" }, h("div", { style: "width:" + (s.done / Math.max(1, s.done + s.queue.length) * 100) + "%" })));
 
+    var foot = mc ? (answered ? (right ? "Correct. Read the full answer, then continue." : "Not quite. Read the full answer; this card will come back in a few minutes.")
+                              : "Pick the best answer. Say why the others are wrong.")
+      : (s.revealed ? "How well did you know it?" : (s.mode === "choice" ? "This card has no multiple-choice options. " : "") + "Say the answer out loud first, then reveal it.");
     var card = h("article", { class: "panel flash", "aria-live": "polite" },
       h("div", { class: "row" },
         h("span", { class: "tag", text: (session.scope === "all" ? item.deck.short.split(" · ")[0] + " · " : "") + cardLabel(item.card) }),
-        h("span", { class: "spacer" }), statusPill(st, now)),
+        typePill(item.card), h("span", { class: "spacer" }), statusPill(st, now)),
       h("p", { class: "q", text: item.card.q }),
-      s.revealed ? h("div", { class: "answer" }, rich(item.card.a)) : null,
-      (s.revealed || s.ref) ? citation(item.deck, item.card) : null,
-      h("div", { class: "foot", text: s.revealed ? "How well did you know it?" : "Say the answer out loud first, then reveal it." }));
-    if (!s.revealed) { card.style.cursor = "pointer"; card.addEventListener("click", function (e) { if (!e.target.closest("a")) { reveal(); } }); }
+      mc ? choiceList(item.card, { order: s.order, picked: s.picked, reveal: answered, onPick: pick }) : null,
+      shown ? h("div", { class: "answer" }, mc ? h("div", { class: "verdict " + (right ? "ok" : "no"), text: right ? "Correct" : "Incorrect" }) : null, rich(item.card.a)) : null,
+      (shown || s.ref) ? citation(item.deck, item.card) : null,
+      h("div", { class: "foot", text: foot }));
+    if (!mc && !s.revealed) { card.style.cursor = "pointer"; card.addEventListener("click", function (e) { if (!e.target.closest("a, button")) { reveal(); } }); }
     wrap.appendChild(card);
 
-    if (s.revealed) {
+    if (mc && answered) {
+      wrap.appendChild(h("div", { class: "reveal" },
+        right ? h("button", { title: "Counts as correct, but the card comes back sooner", onclick: function () { rate(2); } }, "I guessed", h("kbd", { text: "g" })) : null,
+        h("button", { class: "primary", onclick: function () { rate(right ? 3 : 1); } }, "Continue", h("kbd", { text: "enter" }))));
+    } else if (!mc && s.revealed) {
       var labels = ["", "Again", "Hard", "Good", "Easy"];
       wrap.appendChild(h("div", { class: "rate" }, [1, 2, 3, 4].map(function (r) {
         var next = schedule(st, r, now);
         return h("button", { class: "r" + r, onclick: function () { rate(r); } },
           h("span", null, labels[r], " ", h("kbd", { text: r })), h("small", { text: r === 1 ? "<10m" : fmtIvl(next.ivl) }));
       })));
-    } else {
+    } else if (!mc) {
       wrap.appendChild(h("div", { class: "reveal" }, h("button", { class: "primary", onclick: reveal }, "Show answer", h("kbd", { text: "space" }))));
     }
     wrap.appendChild(h("div", { class: "study-sub" },
-      item.card.pages && !s.revealed ? h("button", { class: "ghost", "aria-pressed": String(s.ref), onclick: function () { s.ref = !s.ref; drawStudy(); } }, icon("book"), s.ref ? "Hide book reference" : "Where in the book?", h("kbd", { text: "b" })) : null,
+      item.card.pages && !shown ? h("button", { class: "ghost", "aria-pressed": String(s.ref), onclick: function () { s.ref = !s.ref; drawStudy(); } }, icon("book"), s.ref ? "Hide book reference" : "Where in the book?", h("kbd", { text: "b" })) : null,
       s.history.length ? h("button", { class: "ghost", onclick: undo }, "Undo", h("kbd", { text: "u" })) : null,
-      h("button", { class: "ghost", onclick: function () { go(session.scope === "all" ? "#/" : "#/deck/" + encodeURIComponent(session.scope)); } }, "End session", h("kbd", { text: "esc" }))));
+      h("button", { class: "ghost", onclick: leave }, "End session", h("kbd", { text: "esc" }))));
 
     current = { onKey: function (k) {
-      if (k === " " || k === "Enter") { if (!s.revealed) { reveal(); } else { rate(3); } return true; }
-      if (s.revealed && /^[1-4]$/.test(k)) { rate(+k); return true; }
+      if (k === "m") { setMode(s.mode === "choice" ? "recall" : "choice"); return true; }
       if (k === "b" && item.card.pages) { s.ref = !s.ref; drawStudy(); return true; }
       if (k === "u") { undo(); return true; }
-      if (k === "Escape") { go(session.scope === "all" ? "#/" : "#/deck/" + encodeURIComponent(session.scope)); return true; }
+      if (k === "Escape") { leave(); return true; }
+      if (mc) {
+        var at = choiceKey(k);
+        if (!answered && at >= 0) { pick(at); return true; }
+        if (answered && (k === " " || k === "Enter")) { rate(right ? 3 : 1); return true; }
+        if (answered && right && k === "g") { rate(2); return true; }
+        return;
+      }
+      if (k === " " || k === "Enter") { if (!s.revealed) { reveal(); } else { rate(3); } return true; }
+      if (s.revealed && /^[1-4]$/.test(k)) { rate(+k); return true; }
     } };
+  }
+  function pick(at) { session.picked = at; drawStudy(); }
+  function setMode(mode) {
+    S.settings.mode = mode;
+    save();
+    if (session) { session.mode = mode; session.revealed = false; session.picked = null; session.order = null; drawStudy(); }
+  }
+  function modeToggle() {
+    return h("div", { class: "seg", role: "group", "aria-label": "Study mode", title: "Switch mode (m)" },
+      [["recall", "Recall"], ["choice", "Multiple choice"]].map(function (o) {
+        return h("button", { "aria-pressed": String((session ? session.mode : S.settings.mode) === o[0]), onclick: function () { setMode(o[0]); } }, o[1]);
+      }));
   }
   function reveal() { session.revealed = true; drawStudy(); }
   function rate(r) {
     var s = session, item = s.queue[0], now = Date.now(), id = cardId(item.deck, item.card);
     var before = S.cards[id];
+    // c: a multiple-choice answer, 1 right / 0 wrong (absent for recall reviews).
+    var mc = s.picked != null && s.order ? (s.order[s.picked] === item.card.correct ? 1 : 0) : undefined;
     S.cards[id] = schedule(before, r, now);
-    S.log.push({ t: now, d: item.deck.id, k: item.card.key, r: r, n: before ? undefined : 1 });
-    s.history.push({ item: item, before: before, logLen: S.log.length - 1, r: r });
+    S.log.push({ t: now, d: item.deck.id, k: item.card.key, r: r, n: before ? undefined : 1, c: mc });
+    s.history.push({ item: item, before: before, logLen: S.log.length - 1, r: r, mc: mc });
+    if (mc != null) { s.mcTotal++; s.mcRight += mc; }
+    s.picked = null; s.order = null;
     s.queue.shift();
     if (r === 1) { s.queue.splice(Math.min(s.queue.length, 3), 0, item); }  // see it again soon
     else { s.done++; }
@@ -738,8 +817,10 @@
       if (at >= 0) { s.queue.splice(at, 1); }
     } else { s.done--; }
     s.ratings[last.r]--;
+    if (last.mc != null) { s.mcTotal--; s.mcRight -= last.mc; }
     s.queue.unshift(last.item);
-    s.revealed = true; s.ref = false;
+    s.picked = null; s.order = null;
+    s.revealed = !(s.mode === "choice" && hasChoices(last.item.card)); s.ref = false;
     save();
     drawStudy();
   }
@@ -753,13 +834,260 @@
       h("p", { class: "muted", text: s.total ? "Session complete. Next reviews: " + nextDueText(Date.now()) + "." : "No cards are due here right now, and today's new cards are used up." }),
       s.total ? h("div", { class: "stats" },
         stat("Cards", s.done), stat("Answers", reviewed),
-        stat("Recalled", reviewed ? Math.round(right / reviewed * 100) : 0, "%"),
+        s.mcTotal ? stat("Multiple choice", s.mcRight, "/ " + s.mcTotal + " right")
+          : stat("Recalled", reviewed ? Math.round(right / reviewed * 100) : 0, "%"),
         stat("Time", fmtDuration(Date.now() - s.start))) : null,
       h("div", { class: "row", style: "justify-content:center" },
         more ? h("button", { onclick: function () { session = null; route(); } }, "Keep going (" + more + " more)") : null,
         s.scope !== "all" && deckById[s.scope].problems.length ? h("button", { onclick: function () { go("#/code/" + encodeURIComponent(s.scope) + "/" + firstOpenProblem(deckById[s.scope])); } }, icon("code"), "Practice coding") : null,
         h("button", { class: "primary", onclick: function () { go(back); } }, s.scope === "all" ? "Back to overview" : "Back to chapter"))));
     current = { onKey: function (k) { if (k === "Enter" || k === "Escape") { go(back); return true; } } };
+  }
+
+  // ============================ multiple choice ============================
+  function hasChoices(card) { return !!(card.choices && card.choices.length === 4 && card.correct != null); }
+  function testable(deck) { return deck.cards.filter(hasChoices); }
+  function shuffled(list) {
+    var a = list.slice();
+    for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; }
+    return a;
+  }
+  function choiceKey(k) {  // 1-4 or a-d -> position, else -1
+    if (/^[1-4]$/.test(k)) { return +k - 1; }
+    return k.length === 1 ? "abcd".indexOf(k.toLowerCase()) : -1;
+  }
+  // order: the card's option indexes in display order; picked: a display position or null;
+  // reveal: mark the right option (and a wrong pick) instead of taking clicks.
+  function choiceList(card, opts) {
+    return h("div", { class: "choices", role: "group", "aria-label": "Answer choices" }, opts.order.map(function (idx, at) {
+      var cls = "choice", mark = null;
+      if (opts.reveal) {
+        if (idx === card.correct) { cls += " right"; mark = at === opts.picked ? "Your answer · correct" : "Correct answer"; }
+        else if (at === opts.picked) { cls += " wrong"; mark = "Your answer"; }
+        else { cls += " dim"; }
+      } else if (at === opts.picked) { cls += " picked"; }
+      return h(opts.reveal ? "div" : "button", { class: cls, "aria-pressed": opts.reveal ? null : String(at === opts.picked),
+        onclick: opts.reveal ? null : function (e) { e.stopPropagation(); opts.onPick(at); } },
+        h("kbd", { text: "ABCD"[at] }), h("span", null, mark ? h("b", { class: "mark", text: mark }) : null, card.choices[idx]));
+    }));
+  }
+  function choiceScore(deckId) {
+    var right = 0, total = 0;
+    S.log.forEach(function (e) { if (e.c != null && (!deckId || e.d === deckId)) { total++; right += e.c; } });
+    return { right: right, total: total, pct: total ? Math.round(right / total * 100) : 0 };
+  }
+
+  // ============================ test mode ==================================
+  // A scored run of multiple-choice questions over the chapters you pick. No feedback until
+  // the end, and it doesn't touch the review schedule; results are kept in S.tests.
+  var exam = null;   // the test in progress or just finished
+  function lastTest(deckId) {
+    for (var i = S.tests.length - 1; i >= 0; i--) {
+      var by = S.tests[i].by || {};
+      if (by[deckId] && by[deckId][1]) { return by[deckId]; }
+    }
+    return null;
+  }
+  function testAverage() {
+    var right = 0, n = 0;
+    S.tests.forEach(function (t) { right += t.right; n += t.n; });
+    return { n: S.tests.length, pct: n ? Math.round(right / n * 100) : 0 };
+  }
+  function chapterTag(deck) { return deck.short.split(" · ")[0]; }
+  function chapterNames(ids) {
+    var names = ids.map(function (id) { return deckById[id] ? chapterTag(deckById[id]) : "?"; });
+    return names.length > 4 ? names.slice(0, 3).join(", ") + " + " + (names.length - 3) + " more" : names.join(", ");
+  }
+  function renderTest(pre) {
+    setCrumbs([{ text: "Test" }]);
+    if (exam && exam.result) { return drawTestResult(); }
+    if (exam) { return drawTestQuestion(); }
+    drawTestSetup(pre);
+  }
+  function startTest(pairs) {
+    exam = { items: pairs.map(function (x) { return { deck: x.deck, card: x.card, order: shuffled([0, 1, 2, 3]), pick: null }; }), i: 0, start: Date.now(), result: null };
+    route();
+  }
+  function drawTestSetup(pre) {
+    var decks = DECKS.filter(function (d) { return testable(d).length; });
+    var wrap = h("div", { class: "narrow" });
+    view.appendChild(wrap);
+    if (!decks.length) {
+      wrap.appendChild(h("div", { class: "panel empty" }, h("h2", { text: "No multiple-choice questions yet" }),
+        h("p", { text: "Add a '### Choices' block to some cards, then run build_cards.py." })));
+      return;
+    }
+    var chosen = {};
+    if (pre && deckById[pre]) { chosen[pre] = true; }
+    else if (S.tests.length) { S.tests[S.tests.length - 1].decks.forEach(function (id) { chosen[id] = true; }); }
+    var size = h("select", { "aria-label": "Number of questions" }, [10, 20, 30, 50, 0].map(function (n) {
+      return h("option", { value: n, text: n ? n + " questions" : "Every question", selected: (S.settings.testSize == null ? 20 : +S.settings.testSize) === n });
+    }));
+    var summary = h("span", { class: "muted small" });
+    var startBtn = h("button", { class: "primary", onclick: start }, icon("check"), "Start test", h("kbd", { text: "enter" }));
+    var boxes = [], lastAt = null;
+    var list = h("div", { class: "panel list" });
+    decks.forEach(function (d, at) {
+      var box = h("input", { type: "checkbox" }), last = lastTest(d.id);
+      box.checked = !!chosen[d.id];
+      box.addEventListener("click", function (e) {
+        if (e.shiftKey && lastAt != null) {  // shift-click picks the whole range, e.g. chapters 2-5
+          for (var j = Math.min(at, lastAt); j <= Math.max(at, lastAt); j++) { boxes[j].checked = box.checked; }
+        }
+        lastAt = at;
+        update();
+      });
+      boxes.push(box);
+      list.appendChild(h("label", { class: "item pick-row" }, box, h("span", { class: "t", text: d.title }),
+        h("span", { class: "small muted num", text: last ? "last " + Math.round(last[0] / last[1] * 100) + "%" : "" }),
+        h("span", { class: "small muted num", text: plural(testable(d).length, "question") })));
+    });
+    function picked() { return decks.filter(function (d, at) { return boxes[at].checked; }); }
+    function update() {
+      var ds = picked(), pool = ds.reduce(function (n, d) { return n + testable(d).length; }, 0), want = +size.value;
+      summary.textContent = pool ? (want ? Math.min(want, pool) : pool) + " of " + pool + " questions, from " + plural(ds.length, "chapter") + ", in random order"
+        : "Pick at least one chapter.";
+      startBtn.disabled = !pool;
+    }
+    function setAll(on) { boxes.forEach(function (b) { b.checked = on; }); update(); }
+    function start() {
+      var pairs = [];
+      picked().forEach(function (d) { testable(d).forEach(function (c) { pairs.push({ deck: d, card: c }); }); });
+      if (!pairs.length) { return; }
+      pairs = shuffled(pairs);
+      if (+size.value) { pairs = pairs.slice(0, +size.value); }
+      S.settings.testSize = +size.value;
+      save();
+      startTest(pairs);
+    }
+    size.addEventListener("change", update);
+    wrap.appendChild(h("div", { class: "page-head" }, h("div", { style: "flex:1" }, h("h1", { text: "Take a test" }),
+      h("div", { class: "sub", text: "Multiple-choice questions from the chapters you pick, scored at the end. Tests don't change your review schedule." }))));
+    wrap.appendChild(h("div", { class: "filters" }, h("button", { onclick: function () { setAll(true); } }, "All chapters"),
+      h("button", { onclick: function () { setAll(false); } }, "None"), h("span", { class: "muted small", style: "align-self:center", text: "Shift-click to pick a range" }),
+      h("span", { class: "spacer" }), size));
+    wrap.appendChild(list);
+    wrap.appendChild(h("div", { class: "row", style: "margin-top:14px" }, summary, h("span", { class: "spacer" }), startBtn));
+    if (S.tests.length) {
+      var past = h("div", { class: "panel list" });
+      S.tests.slice(-8).reverse().forEach(function (t) {
+        past.appendChild(h("div", { class: "item pick-row" },
+          h("span", { class: "small muted num", text: dayKey(t.t) }), h("span", { class: "t", text: chapterNames(t.decks) }),
+          h("span", { class: "small muted num", text: fmtDuration(t.dur || 0) }),
+          h("b", { class: "num", text: t.right + " / " + t.n + " · " + Math.round(t.right / t.n * 100) + "%" })));
+      });
+      wrap.appendChild(h("section", { class: "section" }, h("div", { class: "section-head" }, h("h2", { text: "Past tests" }),
+        h("span", { class: "muted", text: "average " + testAverage().pct + "% over " + plural(S.tests.length, "test") })), past));
+    }
+    update();
+    current = { onKey: function (k, e) {
+      if (k === "Enter" && !e.typing && !startBtn.disabled) { start(); return true; }
+      if (k === "Escape") { go("#/"); return true; }
+    } };
+  }
+  function drawTestQuestion() {
+    var e = exam, it = e.items[e.i], n = e.items.length, last = e.i === n - 1;
+    var answered = e.items.filter(function (x) { return x.pick != null; }).length;
+    var wrap = h("div", { class: "study" });
+    view.textContent = "";
+    view.appendChild(wrap);
+    function move(to) { e.i = Math.max(0, Math.min(n - 1, to)); drawTestQuestion(); }
+    function next() { if (last) { finish(); } else { move(e.i + 1); } }
+    function finish() {
+      var open = n - answered;
+      if (open && !confirm(plural(open, "question") + " unanswered; " + (open === 1 ? "it" : "they") + " will count as wrong. Finish the test?")) { return; }
+      finishTest();
+    }
+    function quit() { if (!answered || confirm("End this test without a score?")) { exam = null; go("#/test"); } }
+    wrap.appendChild(h("div", { class: "study-top" }, h("b", { text: "Question " + (e.i + 1) + " of " + n }), h("span", { class: "spacer" }),
+      h("span", { text: answered + " answered · " + fmtDuration(Date.now() - e.start) })));
+    wrap.appendChild(h("div", { class: "progress" }, h("div", { style: "width:" + (answered / n * 100) + "%" })));
+    wrap.appendChild(h("article", { class: "panel flash" },
+      h("p", { class: "q", text: it.card.q }),
+      choiceList(it.card, { order: it.order, picked: it.pick, reveal: false, onPick: function (at) { it.pick = at; drawTestQuestion(); } }),
+      h("div", { class: "foot", text: "No feedback until the end. You can go back and change an answer." })));
+    wrap.appendChild(h("div", { class: "reveal" },
+      h("button", { disabled: e.i === 0, onclick: function () { move(e.i - 1); } }, h("kbd", { text: "←" }), "Back"),
+      h("button", { class: "primary", onclick: next }, last ? "Finish test" : "Next", h("kbd", { text: "enter" }))));
+    wrap.appendChild(h("div", { class: "study-sub" },
+      !last ? h("button", { class: "ghost", onclick: finish }, "Finish now") : null,
+      h("button", { class: "ghost", onclick: quit }, "End test", h("kbd", { text: "esc" }))));
+    current = { onKey: function (k) {
+      var at = choiceKey(k);
+      if (at >= 0) { it.pick = at; drawTestQuestion(); return true; }
+      if (k === "Enter" || k === "ArrowRight" || k === " ") { next(); return true; }
+      if (k === "ArrowLeft") { move(e.i - 1); return true; }
+      if (k === "Escape") { quit(); return true; }
+    } };
+  }
+  function finishTest() {
+    var e = exam, by = {}, right = 0, missed = [], decks = [];
+    e.items.forEach(function (it) {
+      var ok = it.pick != null && it.order[it.pick] === it.card.correct;
+      if (!by[it.deck.id]) { by[it.deck.id] = [0, 0]; decks.push(it.deck.id); }
+      by[it.deck.id][1]++;
+      if (ok) { by[it.deck.id][0]++; right++; } else { missed.push(cardId(it.deck, it.card)); }
+    });
+    decks.sort(function (a, b) { return DECKS.indexOf(deckById[a]) - DECKS.indexOf(deckById[b]); });
+    e.result = { t: Date.now(), dur: Date.now() - e.start, decks: decks, n: e.items.length, right: right, by: by, missed: missed };
+    S.tests.push(e.result);
+    if (S.tests.length > 300) { S.tests = S.tests.slice(-300); }
+    save();
+    drawTestResult();
+  }
+  function drawTestResult() {
+    var e = exam, r = e.result, pct = Math.round(r.right / r.n * 100);
+    var wrong = e.items.filter(function (it) { return !(it.pick != null && it.order[it.pick] === it.card.correct); });
+    var wrap = h("div", { class: "narrow" });
+    view.textContent = "";
+    view.appendChild(wrap);
+    wrap.appendChild(h("div", { class: "panel done" },
+      h("div", { class: "big", text: pct + "%" }),
+      h("p", { class: "muted", text: r.right + " of " + r.n + " correct in " + fmtDuration(r.dur) + " · " + chapterNames(r.decks) }),
+      r.decks.length > 1 ? h("div", { class: "by-chapter" }, r.decks.map(function (id) {
+        var s = r.by[id];
+        return h("div", { class: "by-row" }, h("span", { class: "t", text: deckById[id].short }),
+          h("div", { class: "bar" }, h("span", { class: "mature", style: "width:" + (s[0] / s[1] * 100) + "%" })),
+          h("span", { class: "num small", text: s[0] + " / " + s[1] }));
+      })) : null,
+      h("div", { class: "row", style: "justify-content:center;margin-top:20px" },
+        wrong.length ? h("button", { onclick: function () { startTest(shuffled(wrong)); } }, "Retest the " + plural(wrong.length, "question") + " you missed") : null,
+        h("button", { onclick: function () { exam = null; route(); } }, "New test"),
+        h("button", { class: "primary", onclick: function () { go("#/"); } }, "Back to overview"))));
+
+    var which = h("select", { "aria-label": "Show" }, [["missed", "Missed questions"], ["all", "All questions"]].map(function (o) {
+      return h("option", { value: o[0], text: o[1], selected: o[0] === (wrong.length ? "missed" : "all") });
+    }));
+    var list = h("div", { class: "panel list" });
+    function draw() {
+      list.textContent = "";
+      e.items.forEach(function (it, at) {
+        var ok = wrong.indexOf(it) < 0;
+        if (which.value === "missed" && ok) { return; }
+        var bodyEl = null;
+        var head = h("button", { class: "item-head", "aria-expanded": "false" },
+          h("span", { class: "n", text: at + 1 }),
+          h("span", { class: "t" }, it.card.q, h("small", { text: chapterTag(it.deck) + " · " + cardLabel(it.card) + (it.pick == null ? " · not answered" : "") })),
+          h("span", { class: "pill " + (ok ? "solved" : "due"), text: ok ? "Correct" : "Missed" }));
+        var item = h("div", { class: "item" }, head);
+        function toggle() {
+          if (bodyEl) { bodyEl.remove(); bodyEl = null; head.setAttribute("aria-expanded", "false"); return; }
+          bodyEl = h("div", { class: "item-body" }, choiceList(it.card, { order: it.order, picked: it.pick, reveal: true }),
+            h("div", { class: "answer", style: "margin-top:14px" }, rich(it.card.a)), citation(it.deck, it.card, "margin-top:12px"));
+          item.appendChild(bodyEl);
+          head.setAttribute("aria-expanded", "true");
+        }
+        head.addEventListener("click", toggle);
+        list.appendChild(item);
+        if (!ok && wrong.length <= 3) { toggle(); }
+      });
+      if (!list.children.length) { list.appendChild(h("div", { class: "empty", text: "Nothing missed." })); }
+    }
+    which.addEventListener("change", draw);
+    wrap.appendChild(h("section", { class: "section" },
+      h("div", { class: "section-head" }, h("h2", { text: "Review your answers" }), h("span", { class: "spacer" }), which), list));
+    draw();
+    current = { onKey: function (k) { if (k === "Escape") { go("#/"); return true; } } };
   }
 
   // ============================ coding workspace ===========================
@@ -1131,9 +1459,15 @@
       [["system", "Match system"], ["light", "Light"], ["dark", "Dark"]].map(function (o) {
         return h("option", { value: o[0], text: o[1], selected: (document.documentElement.dataset.theme || "system") === o[0] });
       }));
+    var modeSel = h("select", { onchange: function () { setMode(modeSel.value); } },
+      [["recall", "Recall"], ["choice", "Multiple choice"]].map(function (o) {
+        return h("option", { value: o[0], text: o[1], selected: (S.settings.mode || "recall") === o[0] });
+      }));
     var file = h("input", { type: "file", accept: "application/json,.json", hidden: true, onchange: importFile });
     modal("Settings", h("div", null,
       h("div", { class: "field" }, h("b", { text: "New cards per day" }), perDay, h("p", { text: "Across all chapters, taken in reading order. Reviews of cards you've already seen are never capped." })),
+      h("div", { class: "field" }, h("b", { text: "Review mode" }), modeSel,
+        h("p", { text: "Recall: say the answer, reveal it, rate yourself. Multiple choice: pick one of four and keep a score. Switch any time during a review with m." })),
       h("div", { class: "field" }, h("b", { text: "Theme" }), theme),
       h("div", { class: "field" }, h("b", { text: "Back up progress" }), h("button", { onclick: exportFile }, "Export"),
         h("p", { text: TOKEN ? "Progress is saved in this browser and synced to textbook/flashcards/progress.json." : "Progress is saved in this browser only. Open the page with serve.py to also keep it in a file." })),
@@ -1162,7 +1496,7 @@
     }).catch(function () { toast("That file isn't a progress export."); });
   }
   function resetAll() {
-    if (!confirm("Forget all your reviews, solved problems and saved code? Export first if you might want them back.")) { return; }
+    if (!confirm("Forget all your reviews, test scores, solved problems and saved code? Export first if you might want them back.")) { return; }
     var settings = S.settings;
     S = blank();
     S.settings = settings;
@@ -1173,8 +1507,10 @@
   function openHelp() {
     var rows = [
       ["Anywhere"], ["/", "Search"], ["?", "This list"], ["esc", "Close, or leave the current screen"],
-      ["Overview and chapter pages"], ["s", "Start reviewing"],
-      ["Reviewing cards"], ["space", "Show the answer, then rate it Good"], ["1 2 3 4", "Again, Hard, Good, Easy"], ["b", "Where in the book"], ["u", "Undo the last rating"],
+      ["Overview and chapter pages"], ["s", "Start reviewing"], ["t", "Take a test"],
+      ["Reviewing cards"], ["m", "Switch between recall and multiple choice"], ["space", "Show the answer, then rate it Good"], ["1 2 3 4", "Again, Hard, Good, Easy"],
+      ["b", "Where in the book"], ["u", "Undo the last rating"],
+      ["Multiple choice and tests"], ["1 2 3 4  or  a b c d", "Pick an answer"], ["enter", "Continue / next question"], ["g", "Right, but I guessed (review it sooner)"], ["←", "Previous question (tests)"],
       ["Coding problems"], ["ctrl + enter", "Run your code"], ["h", "Next hint"], ["e", "Jump into the editor"], ["esc", "Leave the editor"],
       ["j  k  or  alt + ← →", "Next / previous problem"], ["tab  shift + tab", "Indent / dedent (in the editor)"], ["ctrl + /", "Comment / uncomment lines"]
     ];
@@ -1203,7 +1539,7 @@
 
   // Keep the overview's numbers fresh when you come back to the tab.
   document.addEventListener("visibilitychange", function () {
-    if (!document.hidden && !session && !running && /^#?\/?$|^#\/deck\//.test(location.hash)) { pullState(); }
+    if (!document.hidden && !session && !exam && !running && /^#?\/?$|^#\/deck\//.test(location.hash)) { pullState(); }
   });
 
   route();

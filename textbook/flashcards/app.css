@@ -363,3 +363,51 @@ mark { background: color-mix(in srgb, var(--hard) 30%, transparent); color: inhe
   .item-body { padding-left: 16px; }
   .ws-left { padding: 18px; }
 }
+
+/* ---- formulas and figures in cards ---- */
+pre.math {
+  font: 15px/1.75 var(--mono); background: var(--accent-soft); border-left: 3px solid var(--accent); border-radius: 6px;
+  padding: 10px 14px; margin: 0 0 .9em; overflow-x: auto; white-space: pre; color: var(--ink);
+}
+.fig { margin: 0 0 .9em; }
+.fig a { display: block; background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 8px; cursor: zoom-in; }
+.fig img { display: block; max-width: 100%; max-height: 440px; height: auto; margin: 0 auto; }
+.fig figcaption { font-size: 13px; color: var(--muted); margin-top: 6px; text-align: center; }
+.rich .fig:last-child, .rich pre.math:last-child { margin-bottom: 0; }
+.pill.type-foundation { background: var(--easy-soft); color: var(--easy); }
+.pill.type-scenario { background: var(--hard-soft); color: var(--hard); }
+
+/* ---- multiple choice and tests ---- */
+.choices { display: grid; gap: 10px; }
+.choice {
+  display: flex; align-items: flex-start; gap: 12px; text-align: left; white-space: normal; width: 100%;
+  padding: 12px 14px; font-size: 15px; line-height: 1.5; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--panel);
+}
+.choice kbd { flex: none; margin: 2px 0 0; }
+button.choice:hover { background: var(--sunk); }
+.choice.picked { border-color: var(--accent); background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent); }
+.choice.right { border-color: var(--good); background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--good); }
+.choice.wrong { border-color: var(--again); background: var(--again-soft); box-shadow: inset 0 0 0 1px var(--again); }
+.choice.dim { color: var(--muted); }
+.choice .mark { display: block; font-size: 12px; letter-spacing: .04em; text-transform: uppercase; margin-bottom: 2px; }
+.choice.right .mark { color: var(--good); } .choice.wrong .mark { color: var(--again); }
+.verdict { font-weight: 650; margin-bottom: 10px; }
+.verdict.ok { color: var(--good); } .verdict.no { color: var(--again); }
+.seg { display: inline-flex; border: 1px solid var(--line-strong); border-radius: 8px; overflow: hidden; }
+.seg button { border: 0; border-radius: 0; padding: 4px 10px; font-size: 12.5px; background: transparent; color: var(--muted); }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); font-weight: 550; }
+.study-top .score { font-weight: 650; color: var(--ink); font-variant-numeric: tabular-nums; }
+.reveal > button:not(.primary) { padding: 11px 16px; }
+.pick-row { display: flex; align-items: center; gap: 12px; padding: 11px 16px; font-size: 14.5px; }
+label.pick-row { cursor: pointer; }
+label.pick-row:hover { background: var(--sunk); }
+.pick-row .t { flex: 1; min-width: 0; }
+.pick-row input { width: 16px; height: 16px; accent-color: var(--accent); flex: none; }
+.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.by-chapter { max-width: 520px; margin: 18px auto 0; display: grid; gap: 8px; text-align: left; }
+.by-row { display: grid; grid-template-columns: minmax(0, 1fr) 140px 56px; gap: 12px; align-items: center; font-size: 13.5px; }
+.by-row .t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.by-row .num { text-align: right; }
+.mc-peek { margin-top: 12px; }
+.mc-peek summary { cursor: pointer; color: var(--muted); font-size: 13px; margin-bottom: 8px; }
+@media (max-width: 640px) { .study-top { flex-wrap: wrap; } .by-row { grid-template-columns: minmax(0, 1fr) 70px 50px; } }

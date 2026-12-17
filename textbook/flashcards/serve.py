@@ -156,6 +156,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.send(200, data, "application/json")
         if path.lower().endswith(".pdf"):
             return self.send_pdf(path)
+        if path.lower().endswith(".svg"):
+            return self.send_figure(path)
         self.send(404, "not found")
 
     def do_POST(self):
@@ -188,6 +190,13 @@ class Handler(BaseHTTPRequestHandler):
             tmp.write_text(json.dumps(body, separators=(",", ":")))
             os.replace(tmp, PROGRESS)
         self.send(200, "saved")
+
+    def send_figure(self, path):
+        """A card's figure: an .svg in some chapter's figures/ folder under textbook/."""
+        image = (TEXTBOOK_DIR / unquote(path).lstrip("/")).resolve()
+        if TEXTBOOK_DIR not in image.parents or image.parent.name != "figures" or not image.is_file():
+            return self.send(404, "not found")
+        self.send(200, image.read_bytes(), "image/svg+xml")
 
     def send_pdf(self, path):
         """A book's PDF under textbook/, so the cards' page links open it."""

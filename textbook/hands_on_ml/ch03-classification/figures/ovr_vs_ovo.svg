@@ -1,0 +1,220 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="600.447273pt" height="256.798125pt" viewBox="0 0 600.447273 256.798125" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-12-16T21:43:36.852768</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.11.2, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 256.798125 
+L 600.447273 256.798125 
+L 600.447273 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 26.488182 92.589419 
+L 145.718364 92.589419 
+Q 147.600945 92.589419 147.600945 90.647537 
+L 147.600945 58.282831 
+Q 147.600945 56.340949 145.718364 56.340949 
+L 26.488182 56.340949 
+Q 24.6056 56.340949 24.6056 58.282831 
+L 24.6056 90.647537 
+Q 24.6056 92.589419 26.488182 92.589419 
+z
+" clip-path="url(#p25f9209aca)" style="fill: #0072b2; opacity: 0.2; stroke: #0072b2; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 158.268909 92.589419 
+L 277.499091 92.589419 
+Q 279.381673 92.589419 279.381673 90.647537 
+L 279.381673 58.282831 
+Q 279.381673 56.340949 277.499091 56.340949 
+L 158.268909 56.340949 
+Q 156.386327 56.340949 156.386327 58.282831 
+L 156.386327 90.647537 
+Q 156.386327 92.589419 158.268909 92.589419 
+z
+" clip-path="url(#p25f9209aca)" style="fill: #0072b2; opacity: 0.2; stroke: #0072b2; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 26.488182 144.372949 
+L 145.718364 144.372949 
+Q 147.600945 144.372949 147.600945 142.431066 
+L 147.600945 110.06636 
+Q 147.600945 108.124478 145.718364 108.124478 
+L 26.488182 108.124478 
+Q 24.6056 108.124478 24.6056 110.06636 
+L 24.6056 142.431066 
+Q 24.6056 144.372949 26.488182 144.372949 
+z
+" clip-path="url(#p25f9209aca)" style="fill: #0072b2; opacity: 0.2; stroke: #0072b2; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 158.268909 144.372949 
+L 277.499091 144.372949 
+Q 279.381673 144.372949 279.381673 142.431066 
+L 279.381673 110.06636 
+Q 279.381673 108.124478 277.499091 108.124478 
+L 158.268909 108.124478 
+Q 156.386327 108.124478 156.386327 110.06636 
+L 156.386327 142.431066 
+Q 156.386327 144.372949 158.268909 144.372949 
+z
+" clip-path="url(#p25f9209aca)" style="fill: #0072b2; opacity: 0.2; stroke: #0072b2; stroke-linejoin: miter"/>
+   </g>
+   <g id="text_1">
+    <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #1f2933" x="86.103273" y="77.06284" transform="rotate(-0 86.103273 77.06284)">A vs not-A</text>
+   </g>
+   <g id="text_2">
+    <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #1f2933" x="217.884" y="77.06284" transform="rotate(-0 217.884 77.06284)">B vs not-B</text>
+   </g>
+   <g id="text_3">
+    <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #1f2933" x="86.103273" y="128.846369" transform="rotate(-0 86.103273 128.846369)">C vs not-C</text>
+   </g>
+   <g id="text_4">
+    <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #1f2933" x="217.884" y="128.846369" transform="rotate(-0 217.884 128.846369)">D vs not-D</text>
+   </g>
+   <g id="text_5">
+    <text style="font-size: 10px; font-family: 'DejaVu Sans'; fill: #1f2933" transform="translate(68.896761 186.631657)">N = 4 classifiers, each trained on</text>
+    <text style="font-size: 10px; font-family: 'DejaVu Sans'; fill: #1f2933" transform="translate(95.638168 198.634391)">the whole training set.</text>
+    <text style="font-size: 10px; font-family: 'DejaVu Sans'; fill: #1f2933" transform="translate(52.241293 210.637125)">Predict the class with the highest score.</text>
+   </g>
+   <g id="text_6">
+    <text style="font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #1f2933" x="151.993636" y="19.918125" transform="rotate(-0 151.993636 19.918125)">One-versus-the-rest (OvR)</text>
+   </g>
+  </g>
+  <g id="axes_2">
+   <g id="patch_6">
+    <path d="M 322.948182 73.170596 
+L 442.178364 73.170596 
+Q 444.060945 73.170596 444.060945 71.228713 
+L 444.060945 38.864007 
+Q 444.060945 36.922125 442.178364 36.922125 
+L 322.948182 36.922125 
+Q 321.0656 36.922125 321.0656 38.864007 
+L 321.0656 71.228713 
+Q 321.0656 73.170596 322.948182 73.170596 
+z
+" clip-path="url(#pecc3157d14)" style="fill: #e69f00; opacity: 0.2; stroke: #e69f00; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 454.728909 73.170596 
+L 573.959091 73.170596 
+Q 575.841673 73.170596 575.841673 71.228713 
+L 575.841673 38.864007 
+Q 575.841673 36.922125 573.959091 36.922125 
+L 454.728909 36.922125 
+Q 452.846327 36.922125 452.846327 38.864007 
+L 452.846327 71.228713 
+Q 452.846327 73.170596 454.728909 73.170596 
+z
+" clip-path="url(#pecc3157d14)" style="fill: #e69f00; opacity: 0.2; stroke: #e69f00; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_8">
+    <path d="M 322.948182 115.244713 
+L 442.178364 115.244713 
+Q 444.060945 115.244713 444.060945 113.302831 
+L 444.060945 80.938125 
+Q 444.060945 78.996243 442.178364 78.996243 
+L 322.948182 78.996243 
+Q 321.0656 78.996243 321.0656 80.938125 
+L 321.0656 113.302831 
+Q 321.0656 115.244713 322.948182 115.244713 
+z
+" clip-path="url(#pecc3157d14)" style="fill: #e69f00; opacity: 0.2; stroke: #e69f00; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_9">
+    <path d="M 454.728909 115.244713 
+L 573.959091 115.244713 
+Q 575.841673 115.244713 575.841673 113.302831 
+L 575.841673 80.938125 
+Q 575.841673 78.996243 573.959091 78.996243 
+L 454.728909 78.996243 
+Q 452.846327 78.996243 452.846327 80.938125 
+L 452.846327 113.302831 
+Q 452.846327 115.244713 454.728909 115.244713 
+z
+" clip-path="url(#pecc3157d14)" style="fill: #e69f00; opacity: 0.2; stroke: #e69f00; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_10">
+    <path d="M 322.948182 157.318831 
+L 442.178364 157.318831 
+Q 444.060945 157.318831 444.060945 155.376949 
+L 444.060945 123.012243 
+Q 444.060945 121.07036 442.178364 121.07036 
+L 322.948182 121.07036 
+Q 321.0656 121.07036 321.0656 123.012243 
+L 321.0656 155.376949 
+Q 321.0656 157.318831 322.948182 157.318831 
+z
+" clip-path="url(#pecc3157d14)" style="fill: #e69f00; opacity: 0.2; stroke: #e69f00; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_11">
+    <path d="M 454.728909 157.318831 
+L 573.959091 157.318831 
+Q 575.841673 157.318831 575.841673 155.376949 
+L 575.841673 123.012243 
+Q 575.841673 121.07036 573.959091 121.07036 
+L 454.728909 121.07036 
+Q 452.846327 121.07036 452.846327 123.012243 
+L 452.846327 155.376949 
+Q 452.846327 157.318831 454.728909 157.318831 
+z
+" clip-path="url(#pecc3157d14)" style="fill: #e69f00; opacity: 0.2; stroke: #e69f00; stroke-linejoin: miter"/>
+   </g>
+   <g id="text_7">
+    <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #1f2933" x="382.563273" y="57.644017" transform="rotate(-0 382.563273 57.644017)">A vs B</text>
+   </g>
+   <g id="text_8">
+    <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #1f2933" x="514.344" y="57.644017" transform="rotate(-0 514.344 57.644017)">A vs C</text>
+   </g>
+   <g id="text_9">
+    <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #1f2933" x="382.563273" y="99.718134" transform="rotate(-0 382.563273 99.718134)">A vs D</text>
+   </g>
+   <g id="text_10">
+    <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #1f2933" x="514.344" y="99.718134" transform="rotate(-0 514.344 99.718134)">B vs C</text>
+   </g>
+   <g id="text_11">
+    <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #1f2933" x="382.563273" y="141.792252" transform="rotate(-0 382.563273 141.792252)">B vs D</text>
+   </g>
+   <g id="text_12">
+    <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #1f2933" x="514.344" y="141.792252" transform="rotate(-0 514.344 141.792252)">C vs D</text>
+   </g>
+   <g id="text_13">
+    <text style="font-size: 10px; font-family: 'DejaVu Sans'; fill: #1f2933" transform="translate(339.570824 186.631657)">N × (N − 1) / 2 = 6 classifiers, each trained</text>
+    <text style="font-size: 10px; font-family: 'DejaVu Sans'; fill: #1f2933" transform="translate(363.798949 198.634391)">only on its two classes' instances.</text>
+    <text style="font-size: 10px; font-family: 'DejaVu Sans'; fill: #1f2933" transform="translate(342.384105 210.637125)">Predict the class that wins the most duels.</text>
+   </g>
+   <g id="text_14">
+    <text style="font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #1f2933" x="448.453636" y="19.918125" transform="rotate(-0 448.453636 19.918125)">One-versus-one (OvO)</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p25f9209aca">
+   <rect x="10.8" y="25.918125" width="282.387273" height="220.08"/>
+  </clipPath>
+  <clipPath id="pecc3157d14">
+   <rect x="307.26" y="25.918125" width="282.387273" height="220.08"/>
+  </clipPath>
+ </defs>
+</svg>

@@ -8,6 +8,13 @@ for the flashcard app.
 
 The notebook numbers the hands-on exercises 8-10; they're 9-11 in the book.
 
+Revision: question 2 (think of three possible applications of RL not mentioned
+in the chapter) was removed because it is not technical, so the numbering has a
+gap. The author's answers are unchanged. Each card now ends with a `### Choices`
+block for multiple-choice mode, and two answers include a figure made by
+figures/make_figures.py; the Choices blocks and the figures were written by
+Claude, not the author.
+
 Each `##` heading is a flashcard front; the text under it is the back.
 Run `python3 textbook/flashcards/build_cards.py` after editing.
 
@@ -35,22 +42,29 @@ Reinforcement Learning is an area of Machine Learning aimed at creating agents c
 - A Reinforcement Learning agent needs to find the right balance between exploring the environment, looking for new ways of getting rewards, and exploiting sources of rewards that it already knows. In contrast, supervised and unsupervised learning systems generally don't need to worry about exploration; they just feed on the training data they are given.
 - In supervised and unsupervised learning, training instances are typically independent (in fact, they are generally shuffled). In Reinforcement Learning, consecutive observations are generally not independent. An agent may remain in the same region of the environment for a while before it moves on, so consecutive observations will be very correlated. In some cases a replay buffer (memory) is used to ensure that the training algorithm gets fairly independent observations.
 
+Figure: agent_environment_loop.svg | The reinforcement learning loop: act, then receive an observation and a reward
+
 Pages: 1187, 1197-1199, 1204 (What Is Reinforcement Learning?; Neural Network Policies; Evaluating Actions: The Credit Assignment Problem; Solving the CartPole Using Policy Gradients)
 
-## 2. Can you think of three possible applications of RL that were not mentioned in this chapter? For each of them, what is the environment? What is the agent? What are some possible actions? What are the rewards?
-
-Here are a few possible applications of Reinforcement Learning, other than those mentioned in Chapter 19:
-- Music personalization: The environment is a user's personalized web radio. The agent is the software deciding what song to play next for that user. Its possible actions are to play any song in the catalog (it must try to choose a song the user will enjoy) or to play an advertisement (it must try to choose an ad that the user will be interested in). It gets a small reward every time the user listens to a song, a larger reward every time the user listens to an ad, a negative reward when the user skips a song or an ad, and a very negative reward if the user leaves.
-- Marketing: The environment is your company's marketing department. The agent is the software that defines which customers a mailing campaign should be sent to, given their profile and purchase history (for each customer it has two possible actions: send or don't send). It gets a negative reward for the cost of the mailing campaign, and a positive reward for estimated revenue generated from this campaign.
-- Product delivery: Let the agent control a fleet of delivery trucks, deciding what they should pick up at the depots, where they should go, what they should drop off, and so on. It will get positive rewards for each product delivered on time, and negative rewards for late deliveries.
-
-Pages: 1187-1188 (What Is Reinforcement Learning?)
+### Choices
+- An area of machine learning where a model learns to predict labels from examples; unlike unsupervised learning, the right answer is given for every training instance.
++ An area of machine learning where an agent learns, by trial and error, to act in an environment so as to maximize rewards over time; it gets rewards, not the right answers.
+- An area of machine learning where a model finds structure in unlabeled data; unlike supervised learning, there is no feedback signal of any kind during training.
+- An area of machine learning where an agent imitates recorded expert actions; like supervised learning, its training instances are independent and shuffled.
 
 ## 3. What is the discount factor? Can the optimal policy change if you modify the discount factor?
 
 When estimating the value of an action, Reinforcement Learning algorithms typically sum all the rewards that this action led to, giving more weight to immediate rewards and less weight to later rewards (considering that an action has more influence on the near future than on the distant future). To model this, a discount factor is typically applied at each time step. For example, with a discount factor of 0.9, a reward of 100 that is received two time steps later is counted as only 0.9² × 100 = 81 when you are estimating the value of the action. You can think of the discount factor as a measure of how much the future is valued relative to the present: if it is very close to 1, then the future is valued almost as much as the present; if it is close to 0, then only immediate rewards matter. Of course, this impacts the optimal policy tremendously: if you value the future, you may be willing to put up with a lot of immediate pain for the prospect of eventual rewards, while if you don't value the future, you will just grab any immediate reward you can find, never investing in the future.
 
+Figure: gamma_changes_policy.svg | In the book's example MDP, the best action in state s₁ flips once γ is high enough
+
 Pages: 1200-1201, 1207, 1210 (Evaluating Actions: The Credit Assignment Problem; Markov Decision Processes)
+
+### Choices
+- The fraction of the learning rate kept after each episode; changing it affects how fast the agent learns but never which policy is optimal.
+- The probability of taking a random action at each step; changing it affects how much the agent explores but never which policy is optimal.
++ The factor applied at each time step to future rewards, so later rewards count less; changing it can change the optimal policy, since it sets how much the future is valued.
+- The factor applied at each time step to past rewards, so earlier rewards count less; changing it can change the optimal policy, since it sets how much the past is valued.
 
 ## 4. How do you measure the performance of a reinforcement learning agent?
 
@@ -58,11 +72,23 @@ To measure the performance of a Reinforcement Learning agent, you can simply sum
 
 Pages: 1195-1196, 1207 (Introduction to the Gymnasium Library; Markov Decision Processes)
 
+### Choices
+- Track the training loss of the policy or Q-network: the lower the loss, the better the agent, so average it over many training steps.
+- Take the largest Q-value the agent predicts for the starting state, since that estimates the best return the agent can obtain.
+- Count the fraction of steps where the agent picked the greedy action, averaged over many episodes of the simulated environment.
++ Sum the rewards the agent gets; in a simulated environment, run many episodes and look at the average total (plus min, max, standard deviation).
+
 ## 5. What is the credit assignment problem? When does it occur? How can you alleviate it?
 
 The credit assignment problem is the fact that when a Reinforcement Learning agent receives a reward, it has no direct way of knowing which of its previous actions contributed to this reward. It typically occurs when there is a large delay between an action and the resulting reward (e.g., during a game of Atari's Pong, there may be a few dozen time steps between the moment the agent hits the ball and the moment it wins the point). One way to alleviate it is to provide the agent with shorter-term rewards, when possible. This usually requires prior knowledge about the task. For example, if we want to build an agent that will learn to play chess, instead of giving it a reward only when it wins the game, we could give it a reward every time it captures one of the opponent's pieces.
 
 Pages: 1199-1200, 1203 (Evaluating Actions: The Credit Assignment Problem; Solving the CartPole Using Policy Gradients)
+
+### Choices
+- The agent cannot tell whether to explore new actions or exploit known ones; it occurs when rewards are frequent, and decaying ε alleviates it.
++ The agent cannot tell which of its earlier actions earned a reward; it occurs when rewards are long delayed, and shorter-term rewards alleviate it.
+- The agent overestimates Q-values by taking a max over noisy estimates; it occurs with many actions, and a second network alleviates it.
+- The agent cannot tell which of several parallel agents earned a reward; it occurs with asynchronous updates, and a master network alleviates it.
 
 ## 6. What is the point of using a replay buffer?
 
@@ -70,14 +96,32 @@ An agent can often remain in the same region of its environment for a while, so 
 
 Pages: 1204, 1217 (Solving the CartPole Using Policy Gradients; Implementing Deep Q-Learning)
 
+### Choices
+- It stores the weights of past versions of the network, so the targets can be computed with an older, more stable copy of the model.
+- It stores the best episodes only, so the agent keeps imitating its highest-scoring behavior and never drifts away from it.
++ It lets the agent learn from a mix of recent and older experiences rather than only the latest, very similar ones, which reduces bias toward the current region.
+- It stores the environment's transition probabilities, so the agent can plan ahead by simulating the outcomes of its possible actions.
+
 ## 7. What is an off-policy RL algorithm? What are the benefits?
 
 An off-policy RL algorithm learns the value of the optimal policy (i.e., the sum of discounted rewards that can be expected for each state if the agent acts optimally) while the agent follows a different policy. Q-Learning is a good example of such an algorithm. In contrast, an on-policy algorithm learns the value of the policy that the agent actually executes, including both exploration and exploitation.
 
 Pages: 1213-1214 (Q-Learning)
 
+### Choices
+- It learns the value of the policy the agent actually executes, exploration included, while following it; REINFORCE is a good example.
+- It learns a model of the environment and plans ahead by simulating action sequences rather than by acting; MuZero is a good example.
++ It learns the value of the optimal policy while the agent follows a different policy; Q-learning is a good example.
+- It learns from a fixed dataset collected before training, with no interaction with the environment at all; value iteration is a good example.
+
 ## 8. What is a model-based RL algorithm? Can you give some examples?
 
 A model-based RL algorithm includes a model of the environment, which it uses to predict future states and rewards. This makes it possible to plan ahead by simulating the outcomes of potential actions or sequences of actions. A good example is MuZero, which learns such a model and uses Monte-Carlo Tree Search (MCTS) for planning.
 
 Pages: 1234 (Overview of Some Popular RL Algorithms)
+
+### Choices
+- An algorithm that uses a neural network as its policy model or its value model, such as DQN, REINFORCE or PPO.
+- An algorithm that learns the value of the optimal policy while following another policy, such as Q-learning.
+- An algorithm that combines a policy network with a value network trained together, such as A2C or SAC.
++ An algorithm that includes a model of the environment, used to predict future states and rewards and plan ahead, such as MuZero with MCTS.

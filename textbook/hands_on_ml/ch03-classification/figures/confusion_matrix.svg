@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="445.68pt" height="252.934125pt" viewBox="0 0 445.68 252.934125" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-12-16T21:43:36.370669</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.11.2, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 252.934125 
+L 445.68 252.934125 
+L 445.68 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 66.722637 131.90636 
+L 202.801055 131.90636 
+L 202.801055 52.203207 
+L 66.722637 52.203207 
+z
+" clip-path="url(#pb8d043612f)" style="fill: #009e73; opacity: 0.18; stroke: #009e73; stroke-width: 1.5; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 206.529231 131.90636 
+L 342.607648 131.90636 
+L 342.607648 52.203207 
+L 206.529231 52.203207 
+z
+" clip-path="url(#pb8d043612f)" style="fill: #d55e00; opacity: 0.18; stroke: #d55e00; stroke-width: 1.5; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 66.722637 216.696949 
+L 202.801055 216.696949 
+L 202.801055 136.993796 
+L 66.722637 136.993796 
+z
+" clip-path="url(#pb8d043612f)" style="fill: #d55e00; opacity: 0.18; stroke: #d55e00; stroke-width: 1.5; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 206.529231 216.696949 
+L 342.607648 216.696949 
+L 342.607648 136.993796 
+L 206.529231 136.993796 
+z
+" clip-path="url(#pb8d043612f)" style="fill: #009e73; opacity: 0.18; stroke: #009e73; stroke-width: 1.5; stroke-linejoin: miter"/>
+   </g>
+   <g id="text_1">
+    <text style="font-weight: 700; font-size: 10.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #1f2933" x="136.625934" y="73.585086" transform="rotate(-0 136.625934 73.585086)">True negatives (TN)</text>
+   </g>
+   <g id="text_2">
+    <text style="font-size: 15px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #1f2933" x="136.625934" y="97.64708" transform="rotate(-0 136.625934 97.64708)">53,892</text>
+   </g>
+   <g id="text_3">
+    <text style="font-size: 9.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #1f2933" x="136.625934" y="119.112199" transform="rotate(-0 136.625934 119.112199)">non-5s correctly rejected</text>
+   </g>
+   <g id="text_4">
+    <text style="font-weight: 700; font-size: 10.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #1f2933" x="276.432527" y="73.585086" transform="rotate(-0 276.432527 73.585086)">False positives (FP)</text>
+   </g>
+   <g id="text_5">
+    <text style="font-size: 15px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #1f2933" x="276.432527" y="97.64708" transform="rotate(-0 276.432527 97.64708)">687</text>
+   </g>
+   <g id="text_6">
+    <text style="font-size: 9.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #1f2933" x="276.432527" y="119.112199" transform="rotate(-0 276.432527 119.112199)">non-5s flagged as 5s</text>
+   </g>
+   <g id="text_7">
+    <text style="font-weight: 700; font-size: 10.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #1f2933" x="136.625934" y="158.375674" transform="rotate(-0 136.625934 158.375674)">False negatives (FN)</text>
+   </g>
+   <g id="text_8">
+    <text style="font-size: 15px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #1f2933" x="136.625934" y="182.437668" transform="rotate(-0 136.625934 182.437668)">1,891</text>
+   </g>
+   <g id="text_9">
+    <text style="font-size: 9.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #1f2933" x="136.625934" y="203.902787" transform="rotate(-0 136.625934 203.902787)">5s that were missed</text>
+   </g>
+   <g id="text_10">
+    <text style="font-weight: 700; font-size: 10.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #1f2933" x="276.432527" y="158.375674" transform="rotate(-0 276.432527 158.375674)">True positives (TP)</text>
+   </g>
+   <g id="text_11">
+    <text style="font-size: 15px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #1f2933" x="276.432527" y="182.437668" transform="rotate(-0 276.432527 182.437668)">3,530</text>
+   </g>
+   <g id="text_12">
+    <text style="font-size: 9.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #1f2933" x="276.432527" y="203.902787" transform="rotate(-0 276.432527 203.902787)">5s correctly detected</text>
+   </g>
+   <g id="text_13">
+    <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #1f2933" x="136.625934" y="41.929476" transform="rotate(-0 136.625934 41.929476)">Predicted: not 5</text>
+   </g>
+   <g id="text_14">
+    <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #1f2933" x="276.432527" y="41.929476" transform="rotate(-0 276.432527 41.929476)">Predicted: 5</text>
+   </g>
+   <g id="text_15">
+    <text style="font-size: 11px; font-family: 'DejaVu Sans'; fill: #1f2933" transform="translate(22.963811 88.311561)">Actual:</text>
+    <text style="font-size: 11px; font-family: 'DejaVu Sans'; fill: #1f2933" transform="translate(32.621467 101.51371)">not 5</text>
+   </g>
+   <g id="text_16">
+    <text style="font-size: 11px; font-family: 'DejaVu Sans'; fill: #1f2933" transform="translate(22.963811 173.102149)">Actual:</text>
+    <text style="font-size: 11px; font-family: 'DejaVu Sans'; fill: #1f2933" transform="translate(54.131624 186.304298)">5</text>
+   </g>
+   <g id="text_17">
+    <text style="font-size: 10px; font-family: 'DejaVu Sans'; fill: #0072b2" transform="translate(351.928088 167.441466)">recall =</text>
+    <text style="font-size: 10px; font-family: 'DejaVu Sans'; fill: #0072b2" transform="translate(351.928088 179.443419)">TP / (TP + FN)</text>
+    <text style="font-size: 10px; font-family: 'DejaVu Sans'; fill: #0072b2" transform="translate(351.928088 191.445372)">= 65.1%</text>
+   </g>
+   <g id="text_18">
+    <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #0072b2" x="276.432527" y="231.078633" transform="rotate(-0 276.432527 231.078633)">precision = TP / (TP + FP) = 83.7%</text>
+   </g>
+   <g id="text_19">
+    <text style="font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #1f2933" x="222.84" y="19.918125" transform="rotate(-0 222.84 19.918125)">Confusion matrix of the 5-detector (rows: actual, columns: predicted)</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="pb8d043612f">
+   <rect x="10.8" y="25.918125" width="424.08" height="216.216"/>
+  </clipPath>
+ </defs>
+</svg>

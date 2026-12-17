@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="530.64pt" height="230.627652pt" viewBox="0 0 530.64 230.627652" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-12-16T22:40:09.390082</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.11.2, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 230.627652 
+L 530.64 230.627652 
+L 530.64 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 34.314324 196.313327 
+L 168.681892 196.313327 
+L 168.681892 95.537652 
+L 34.314324 95.537652 
+z
+" clip-path="url(#pfa56d2e378)" style="fill: #56b4e9; opacity: 0.45; stroke: #0072b2; stroke-width: 2; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 101.498108 162.721436 
+L 235.865676 162.721436 
+L 235.865676 61.94576 
+L 101.498108 61.94576 
+z
+" clip-path="url(#pfa56d2e378)" style="fill: #e69f00; opacity: 0.35; stroke: #e69f00; stroke-width: 2; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 101.498108 162.721436 
+L 168.681892 162.721436 
+L 168.681892 95.537652 
+L 101.498108 95.537652 
+z
+" clip-path="url(#pfa56d2e378)" style="fill: #009e73; opacity: 0.75; stroke: #1f2933; stroke-width: 1.2; stroke-linejoin: miter"/>
+   </g>
+   <g id="text_1">
+    <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #0072b2" x="41.032703" y="189.594949" transform="rotate(-0 41.032703 189.594949)">target T</text>
+   </g>
+   <g id="text_2">
+    <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #8a5a00" x="229.147297" y="73.702922" transform="rotate(-0 229.147297 73.702922)">prediction P</text>
+   </g>
+   <g id="text_3">
+    <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #ffffff" x="135.09" y="131.7272" transform="rotate(-0 135.09 131.7272)">P ∩ T</text>
+   </g>
+   <g id="text_4">
+    <text style="font-size: 10.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #1f2933" x="135.09" y="32.431436" transform="rotate(-0 135.09 32.431436)">IoU = overlap / union = 4 / 20 = 0.2</text>
+   </g>
+  </g>
+  <g id="axes_2">
+   <g id="patch_5">
+    <path d="M 294.774324 196.313327 
+L 361.958108 196.313327 
+L 361.958108 129.129544 
+L 294.774324 129.129544 
+z
+" clip-path="url(#p8d9476e46d)" style="fill: #56b4e9; opacity: 0.45; stroke: #0072b2; stroke-width: 2; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 429.141892 129.129544 
+L 496.325676 129.129544 
+L 496.325676 61.94576 
+L 429.141892 61.94576 
+z
+" clip-path="url(#p8d9476e46d)" style="fill: #e69f00; opacity: 0.35; stroke: #e69f00; stroke-width: 2; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 294.774324 196.313327 
+L 496.325676 196.313327 
+L 496.325676 61.94576 
+L 294.774324 61.94576 
+L 294.774324 196.313327 
+z
+" clip-path="url(#p8d9476e46d)" style="fill: none; stroke-dasharray: 5.92,2.56; stroke-dashoffset: 0; stroke: #d55e00; stroke-width: 1.6; stroke-linejoin: miter"/>
+   </g>
+   <g id="text_5">
+    <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #0072b2" x="328.366216" y="165.578857" transform="rotate(-0 328.366216 165.578857)">T</text>
+   </g>
+   <g id="text_6">
+    <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #8a5a00" x="462.733784" y="98.395074" transform="rotate(-0 462.733784 98.395074)">P</text>
+   </g>
+   <g id="text_7">
+    <text style="font-size: 9.5px; font-family: 'DejaVu Sans'; fill: #d55e00" transform="translate(359.417344 125.896389)">S: smallest box</text>
+    <text style="font-size: 9.5px; font-family: 'DejaVu Sans'; fill: #d55e00" transform="translate(365.64875 137.298987)">holding both</text>
+   </g>
+   <g id="text_8">
+    <text style="font-size: 10.5px; font-family: 'DejaVu Sans'; fill: #1f2933" transform="translate(331.851914 19.829385)">No overlap: IoU = 0, but</text>
+    <text style="font-size: 10.5px; font-family: 'DejaVu Sans'; fill: #1f2933" transform="translate(306.600234 32.431436)">GIoU = 0 − (24 − 8) / 24 ≈ −0.67</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="pfa56d2e378">
+   <rect x="10.8" y="38.431436" width="248.58" height="181.396216"/>
+  </clipPath>
+  <clipPath id="p8d9476e46d">
+   <rect x="271.26" y="38.431436" width="248.58" height="181.396216"/>
+  </clipPath>
+ </defs>
+</svg>
