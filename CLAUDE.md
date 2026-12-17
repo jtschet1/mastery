@@ -169,9 +169,10 @@ same spirit as the page: nudge with the hints before showing the solution.
 
 ### Flashcards
 
-`textbook/flashcards/index.html` is a standalone study page — no dependencies; open it
-in a browser, or run `python3 textbook/flashcards/serve.py` to also get the Run button
-for coding problems. After adding or editing any `exercises.md`,
+`textbook/flashcards/` is the study app: `index.html` (a shell), `app.js`, `app.css`,
+and the generated `cards.js`. No dependencies; open `index.html` in a browser, or run
+`python3 textbook/flashcards/serve.py` (http://localhost:8765/) to also get the Run
+button and progress saved to a file. After adding or editing any `exercises.md`,
 `additional_exercises.md` or `coding_problems.md`:
 
 ```
@@ -182,12 +183,24 @@ That regenerates `textbook/flashcards/cards.js`; it's generated output, so don't
 hand-edit it. Each chapter folder becomes one deck, with its `exercises.md` cards
 (labelled "Book exercise N") followed by its `additional_exercises.md` cards
 ("Additional exercise N"), and its `coding_problems.md` problems on a separate tab.
-Study progress (got it / review again) is stored in the
-browser's localStorage, keyed by the chapter folder path plus the card's number (`e4`,
-`a12`, `p3`), and so is the code typed into each problem's editor. localStorage is per
-address, so the file:// page and http://localhost:8765 keep separate progress. Renaming or moving
-a chapter folder resets that chapter's progress, and renumbering cards shuffles which
-cards count as known. Add new cards at the end of a file rather than renumbering.
+A book folder may hold a `title.txt` whose first line is the book's display name.
+
+The app has an overview (due counts, streak, activity heatmap, per-chapter progress),
+a page per chapter (card browser with filters, problem list), search across everything
+(`/`), spaced-repetition review sessions (Again / Hard / Good / Easy, an SM-2 variant;
+new cards are rationed per day across all chapters, 15 by default, set in Settings),
+and a coding workspace with a highlighted editor. `?` lists the keyboard shortcuts.
+
+Progress lives in the browser's localStorage under `textbook-study/v2`: card schedules
+keyed by deck id plus the card's number (`e4`, `a12`), problem status, saved code and
+hints used keyed the same way (`p3`), and a review log. Progress from the old page
+(`textbook-flashcards/v1` and `code-v1`) is migrated on first load. When served by
+`serve.py`, progress is also synced to `textbook/flashcards/progress.json` (gitignored),
+newest copy wins, so it survives a cleared browser and follows you between addresses;
+opened as a file it stays in that browser only. Settings has export / import. Deck
+ids come from the chapter folder path, so renaming or moving a chapter folder resets
+that chapter's progress, and renumbering cards shuffles which card has which schedule.
+Add new cards at the end of a file rather than renumbering.
 
 ## Updating this file and `guide.md`
 

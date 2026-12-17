@@ -4,8 +4,9 @@
     python3 textbook/flashcards/serve.py
 
 Opens http://localhost:8765/ in your browser. The page is the same index.html
-you can open as a file, plus one thing a file:// page can't do: run the code in
-the editor. Each run is a plain `python problem.py` in the chapter's folder,
+you can open as a file, plus two things a file:// page can't do: run the code
+in the editor, and keep your study progress in textbook/flashcards/progress.json
+(so it survives a cleared browser). Each run is a plain `python problem.py` in the chapter's folder,
 using the repo's .venv (so torch, scikit-learn and the chapter's datasets/ are
 there), with output streamed back to the page and matplotlib figures shown
 under it.
@@ -86,6 +87,13 @@ sys.exit(status)
 '''
 
 runs = {}  # run id -> Popen, so /stop can find it
+state_lock = threading.Lock()
+PROGRESS = HERE / "progress.json"  # study progress, synced from the page (gitignored)
+STATIC = {
+    "cards.js": "text/javascript; charset=utf-8",
+    "app.js": "text/javascript; charset=utf-8",
+    "app.css": "text/css; charset=utf-8",
+}
 runs_lock = threading.Lock()
 
 
@@ -138,8 +146,14 @@ class Handler(BaseHTTPRequestHandler):
             hook = '<script src="cards.js"></script>'
             page = page.replace(hook, f"<script>window.RUNNER_TOKEN = {json.dumps(TOKEN)};</script>\n{hook}")
             return self.send(200, page, "text/html; charset=utf-8")
-        if path == "/cards.js":
-            return self.send(200, (HERE / "cards.js").read_bytes(), "text/javascript; charset=utf-8")
+        if path.lstrip("/") in STATIC:
+            name = path.lstrip("/")
+            return self.send(200, (HERE / name).read_bytes(), STATIC[name])
+        if path == "/state":
+            if self.headers.get("X-Runner-Token") != TOKEN:
+                return self.send(403, "bad or missing token; reload the page")
+            data = PROGRESS.read_bytes() if PROGRESS.is_file() else b"{}"
+            return self.send(200, data, "application/json")
         if path.lower().endswith(".pdf"):
             return self.send_pdf(path)
         self.send(404, "not found")
@@ -158,7 +172,22 @@ class Handler(BaseHTTPRequestHandler):
             return self.send(200, "stopped" if process else "not running")
         if self.path == "/run":
             return self.run(body)
+        if self.path == "/state":
+            return self.save_state(body)
         self.send(404, "not found")
+
+    def save_state(self, body):
+        """Study progress from the page, kept next to the app as progress.json."""
+        if not isinstance(body, dict) or body.get("version") != 2:
+            return self.send(400, "expected a version 2 progress object")
+        with state_lock:
+            current = json.loads(PROGRESS.read_text()) if PROGRESS.is_file() else {}
+            if float(current.get("updated") or 0) > float(body.get("updated") or 0):
+                return self.send(409, "the file has newer progress; reload the page")
+            tmp = PROGRESS.with_suffix(".json.tmp")
+            tmp.write_text(json.dumps(body, separators=(",", ":")))
+            os.replace(tmp, PROGRESS)
+        self.send(200, "saved")
 
     def send_pdf(self, path):
         """A book's PDF under textbook/, so the cards' page links open it."""

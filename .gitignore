@@ -14,3 +14,7 @@ textbook/**/*.wav
 # Dataset caches the coding problems download when run (ch02's housing data predates
 # this rule and stays tracked)
 textbook/**/datasets/
+
+# Study progress synced by textbook/flashcards/serve.py
+textbook/flashcards/progress.json
+textbook/flashcards/progress.json.tmp

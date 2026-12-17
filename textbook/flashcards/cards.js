@@ -9,6 +9,8 @@ window.DECKS = [
       "textbook/hands_on_ml/ch01-machine-learning-landscape/coding_problems.md"
     ],
     "folder": "textbook/hands_on_ml/ch01-machine-learning-landscape",
+    "book": "hands_on_ml",
+    "bookTitle": "Hands-On Machine Learning with Scikit-Learn and PyTorch",
     "pdf": "../hands_on_ml/Geron A. Hands-On Machine Learning with Scikit-Learn and Pytorch...2026.pdf",
     "cards": [
       {
@@ -284,6 +286,8 @@ window.DECKS = [
       "textbook/hands_on_ml/ch02-end-to-end-machine-learning-project/coding_problems.md"
     ],
     "folder": "textbook/hands_on_ml/ch02-end-to-end-machine-learning-project",
+    "book": "hands_on_ml",
+    "bookTitle": "Hands-On Machine Learning with Scikit-Learn and PyTorch",
     "pdf": "../hands_on_ml/Geron A. Hands-On Machine Learning with Scikit-Learn and Pytorch...2026.pdf",
     "cards": [
       {
@@ -724,6 +728,8 @@ window.DECKS = [
       "textbook/hands_on_ml/ch03-classification/coding_problems.md"
     ],
     "folder": "textbook/hands_on_ml/ch03-classification",
+    "book": "hands_on_ml",
+    "bookTitle": "Hands-On Machine Learning with Scikit-Learn and PyTorch",
     "pdf": "../hands_on_ml/Geron A. Hands-On Machine Learning with Scikit-Learn and Pytorch...2026.pdf",
     "cards": [
       {
@@ -1137,6 +1143,8 @@ window.DECKS = [
       "textbook/hands_on_ml/ch04-training-models/coding_problems.md"
     ],
     "folder": "textbook/hands_on_ml/ch04-training-models",
+    "book": "hands_on_ml",
+    "bookTitle": "Hands-On Machine Learning with Scikit-Learn and PyTorch",
     "pdf": "../hands_on_ml/Geron A. Hands-On Machine Learning with Scikit-Learn and Pytorch...2026.pdf",
     "cards": [
       {
@@ -1515,6 +1523,8 @@ window.DECKS = [
       "textbook/hands_on_ml/ch05-decision-trees/coding_problems.md"
     ],
     "folder": "textbook/hands_on_ml/ch05-decision-trees",
+    "book": "hands_on_ml",
+    "bookTitle": "Hands-On Machine Learning with Scikit-Learn and PyTorch",
     "pdf": "../hands_on_ml/Geron A. Hands-On Machine Learning with Scikit-Learn and Pytorch...2026.pdf",
     "cards": [
       {
@@ -1872,6 +1882,8 @@ window.DECKS = [
       "textbook/hands_on_ml/ch06-ensemble-learning-and-random-forests/coding_problems.md"
     ],
     "folder": "textbook/hands_on_ml/ch06-ensemble-learning-and-random-forests",
+    "book": "hands_on_ml",
+    "bookTitle": "Hands-On Machine Learning with Scikit-Learn and PyTorch",
     "pdf": "../hands_on_ml/Geron A. Hands-On Machine Learning with Scikit-Learn and Pytorch...2026.pdf",
     "cards": [
       {
@@ -2232,6 +2244,8 @@ window.DECKS = [
       "textbook/hands_on_ml/ch07-dimensionality-reduction/coding_problems.md"
     ],
     "folder": "textbook/hands_on_ml/ch07-dimensionality-reduction",
+    "book": "hands_on_ml",
+    "bookTitle": "Hands-On Machine Learning with Scikit-Learn and PyTorch",
     "pdf": "../hands_on_ml/Geron A. Hands-On Machine Learning with Scikit-Learn and Pytorch...2026.pdf",
     "cards": [
       {
@@ -2616,6 +2630,8 @@ window.DECKS = [
       "textbook/hands_on_ml/ch08-unsupervised-learning-techniques/coding_problems.md"
     ],
     "folder": "textbook/hands_on_ml/ch08-unsupervised-learning-techniques",
+    "book": "hands_on_ml",
+    "bookTitle": "Hands-On Machine Learning with Scikit-Learn and PyTorch",
     "pdf": "../hands_on_ml/Geron A. Hands-On Machine Learning with Scikit-Learn and Pytorch...2026.pdf",
     "cards": [
       {
@@ -3052,6 +3068,8 @@ window.DECKS = [
       "textbook/hands_on_ml/ch09-introduction-to-artificial-neural-networks/coding_problems.md"
     ],
     "folder": "textbook/hands_on_ml/ch09-introduction-to-artificial-neural-networks",
+    "book": "hands_on_ml",
+    "bookTitle": "Hands-On Machine Learning with Scikit-Learn and PyTorch",
     "pdf": "../hands_on_ml/Geron A. Hands-On Machine Learning with Scikit-Learn and Pytorch...2026.pdf",
     "cards": [
       {
@@ -3408,6 +3426,8 @@ window.DECKS = [
       "textbook/hands_on_ml/ch10-building-neural-networks-with-pytorch/coding_problems.md"
     ],
     "folder": "textbook/hands_on_ml/ch10-building-neural-networks-with-pytorch",
+    "book": "hands_on_ml",
+    "bookTitle": "Hands-On Machine Learning with Scikit-Learn and PyTorch",
     "pdf": "../hands_on_ml/Geron A. Hands-On Machine Learning with Scikit-Learn and Pytorch...2026.pdf",
     "cards": [
       {
@@ -3814,6 +3834,8 @@ window.DECKS = [
       "textbook/hands_on_ml/ch11-training-deep-neural-networks/coding_problems.md"
     ],
     "folder": "textbook/hands_on_ml/ch11-training-deep-neural-networks",
+    "book": "hands_on_ml",
+    "bookTitle": "Hands-On Machine Learning with Scikit-Learn and PyTorch",
     "pdf": "../hands_on_ml/Geron A. Hands-On Machine Learning with Scikit-Learn and Pytorch...2026.pdf",
     "cards": [
       {
@@ -4285,6 +4307,8 @@ window.DECKS = [
       "textbook/hands_on_ml/ch12-deep-computer-vision-using-cnns/coding_problems.md"
     ],
     "folder": "textbook/hands_on_ml/ch12-deep-computer-vision-using-cnns",
+    "book": "hands_on_ml",
+    "bookTitle": "Hands-On Machine Learning with Scikit-Learn and PyTorch",
     "pdf": "../hands_on_ml/Geron A. Hands-On Machine Learning with Scikit-Learn and Pytorch...2026.pdf",
     "cards": [
       {
@@ -4666,6 +4690,8 @@ window.DECKS = [
       "textbook/hands_on_ml/ch13-processing-sequences-using-rnns-and-cnns/coding_problems.md"
     ],
     "folder": "textbook/hands_on_ml/ch13-processing-sequences-using-rnns-and-cnns",
+    "book": "hands_on_ml",
+    "bookTitle": "Hands-On Machine Learning with Scikit-Learn and PyTorch",
     "pdf": "../hands_on_ml/Geron A. Hands-On Machine Learning with Scikit-Learn and Pytorch...2026.pdf",
     "cards": [
       {
@@ -5133,6 +5159,8 @@ window.DECKS = [
       "textbook/hands_on_ml/ch14-nlp-with-rnns-and-attention/coding_problems.md"
     ],
     "folder": "textbook/hands_on_ml/ch14-nlp-with-rnns-and-attention",
+    "book": "hands_on_ml",
+    "bookTitle": "Hands-On Machine Learning with Scikit-Learn and PyTorch",
     "pdf": "../hands_on_ml/Geron A. Hands-On Machine Learning with Scikit-Learn and Pytorch...2026.pdf",
     "cards": [
       {
@@ -5506,6 +5534,8 @@ window.DECKS = [
       "textbook/hands_on_ml/ch15-transformers-for-nlp-and-chatbots/coding_problems.md"
     ],
     "folder": "textbook/hands_on_ml/ch15-transformers-for-nlp-and-chatbots",
+    "book": "hands_on_ml",
+    "bookTitle": "Hands-On Machine Learning with Scikit-Learn and PyTorch",
     "pdf": "../hands_on_ml/Geron A. Hands-On Machine Learning with Scikit-Learn and Pytorch...2026.pdf",
     "cards": [
       {
@@ -5900,6 +5930,8 @@ window.DECKS = [
       "textbook/hands_on_ml/ch16-vision-and-multimodal-transformers/coding_problems.md"
     ],
     "folder": "textbook/hands_on_ml/ch16-vision-and-multimodal-transformers",
+    "book": "hands_on_ml",
+    "bookTitle": "Hands-On Machine Learning with Scikit-Learn and PyTorch",
     "pdf": "../hands_on_ml/Geron A. Hands-On Machine Learning with Scikit-Learn and Pytorch...2026.pdf",
     "cards": [
       {
@@ -6249,6 +6281,8 @@ window.DECKS = [
       "textbook/hands_on_ml/ch18-autoencoders-gans-and-diffusion-models/coding_problems.md"
     ],
     "folder": "textbook/hands_on_ml/ch18-autoencoders-gans-and-diffusion-models",
+    "book": "hands_on_ml",
+    "bookTitle": "Hands-On Machine Learning with Scikit-Learn and PyTorch",
     "pdf": "../hands_on_ml/Geron A. Hands-On Machine Learning with Scikit-Learn and Pytorch...2026.pdf",
     "cards": [
       {
@@ -6737,6 +6771,8 @@ window.DECKS = [
       "textbook/hands_on_ml/ch19-reinforcement-learning/coding_problems.md"
     ],
     "folder": "textbook/hands_on_ml/ch19-reinforcement-learning",
+    "book": "hands_on_ml",
+    "bookTitle": "Hands-On Machine Learning with Scikit-Learn and PyTorch",
     "pdf": "../hands_on_ml/Geron A. Hands-On Machine Learning with Scikit-Learn and Pytorch...2026.pdf",
     "cards": [
       {
@@ -7129,6 +7165,8 @@ window.DECKS = [
       "textbook/hands_on_ml/appA-autodiff/coding_problems.md"
     ],
     "folder": "textbook/hands_on_ml/appA-autodiff",
+    "book": "hands_on_ml",
+    "bookTitle": "Hands-On Machine Learning with Scikit-Learn and PyTorch",
     "pdf": "../hands_on_ml/Geron A. Hands-On Machine Learning with Scikit-Learn and Pytorch...2026.pdf",
     "cards": [
       {
@@ -7324,6 +7362,8 @@ window.DECKS = [
       "textbook/hands_on_ml/appB-mixed-precision-and-quantization/coding_problems.md"
     ],
     "folder": "textbook/hands_on_ml/appB-mixed-precision-and-quantization",
+    "book": "hands_on_ml",
+    "bookTitle": "Hands-On Machine Learning with Scikit-Learn and PyTorch",
     "pdf": "../hands_on_ml/Geron A. Hands-On Machine Learning with Scikit-Learn and Pytorch...2026.pdf",
     "cards": [
       {

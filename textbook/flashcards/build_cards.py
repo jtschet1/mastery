@@ -294,10 +294,20 @@ def build_deck(folder):
         "title": title or folder.name,
         "sources": sources,
         "folder": relative,
+        "book": folder.parent.name,
+        "bookTitle": book_title(folder.parent),
         "pdf": book_pdf(folder.parent),
         "cards": cards,
         "problems": problems,
     }
+
+
+def book_title(book_folder):
+    """The book's name, from title.txt in the book folder if there is one."""
+    title_file = book_folder / "title.txt"
+    if title_file.is_file() and title_file.read_text().strip():
+        return title_file.read_text().strip().splitlines()[0]
+    return book_folder.name.replace("_", " ").replace("-", " ").title()
 
 
 def book_pdf(book_folder):
